@@ -39,14 +39,16 @@ type AuthConfig struct {
 
 // SessionsConfig is the slice of platform-go's sessions config Fijo exposes.
 //
-// It is Fijo's own struct rather than the platform one embedded, for one
-// reason: the platform config's Provider carries an envDefault of "cache", and
-// environment overlay applies an envDefault over whatever a file said, so a
-// checked-in config naming the database provider would be read back as the
-// cache provider on every boot. Fijo is Postgres-only by decision — sessions
-// included, so that a revocation reaches every replica and survives a restart
-// — and a provider that cannot be chosen has no business being configurable.
-// Platform renders the platform struct with the provider fixed.
+// It is Fijo's own struct rather than the platform one embedded because Fijo
+// is Postgres-only by decision — sessions included, so that a revocation
+// reaches every replica and survives a restart — and a provider that cannot be
+// chosen has no business being configurable. Platform renders the platform
+// struct with the provider fixed.
+//
+// It was also the way around a loader bug: before primitives-go v2.17.1 a
+// field's envDefault was written back over whatever a file said, so the
+// platform config's Provider, which defaults to "cache", read as the cache
+// provider on every boot whatever the checked-in config named.
 type SessionsConfig struct {
 	_ struct{} `json:"-"`
 

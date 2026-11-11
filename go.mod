@@ -7,7 +7,7 @@ require (
 	github.com/go-webauthn/webauthn v0.17.4
 	github.com/jackc/pgx/v5 v5.10.0
 	github.com/lib/pq v1.10.9
-	github.com/primandproper/platform-go/v15 v15.1.0
+	github.com/primandproper/platform-go/v15 v15.3.2
 	github.com/primandproper/primitives-go/v2 v2.18.0
 	github.com/samber/do/v2 v2.1.0
 	github.com/shoenig/test v1.13.2

@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/primandproper/primitives-go/v2/observability/logging"
 	loggingcfg "github.com/primandproper/primitives-go/v2/observability/logging/config"
@@ -101,6 +102,20 @@ func TestLoadFromFile(t *testing.T) {
 		must.NoError(t, err)
 
 		test.Eq(t, "env-wins", cfg.Observability.Logging.ServiceName)
+	})
+
+	t.Run("a file's value beats a field's envDefault", func(t *testing.T) {
+		// primitives-go v2.17.1 fixed the loader that let caarlos0/env write a
+		// field's envDefault back over whatever the file said. ShutdownTimeout
+		// is the field platform-go v15.3.2's notes name: it always loaded as
+		// 30s.
+		path := filepath.Join(t.TempDir(), "config.json")
+		must.NoError(t, os.WriteFile(path, []byte(`{"shutdownTimeout":5000000000}`), 0o600))
+
+		cfg, err := LoadFromFile(context.Background(), path)
+		must.NoError(t, err)
+
+		test.Eq(t, 5*time.Second, cfg.ShutdownTimeout)
 	})
 
 	t.Run("an invalid file fails validation", func(t *testing.T) {

@@ -147,16 +147,12 @@ Stripe only, via Stripe Checkout, through platform-go's `billing`,
 
 ## Cleanup that needs no new product decisions
 
-- **Retire `internal/auth/mint`.** platform-go#874 landed as
-  `signin.Service.IssueForPrincipal` (in the pinned v15.1.0). Passkey logins
-  should mint through it, and the duplicated mint shape goes away.
 - **Recovery codes** (platform-go#867, `signin/recoverycodes`) are in the
   platform and not wired in. Password reset by email is the owner's only way
   back if they lose their passkey.
 - **A local mail sink.** localdev's email provider is noop, so a mailed link or
   a reminder is visible only in the debug log. primitives-go has no SMTP
   provider. One would be an additive primitives-go change.
-- **Platform version.** Fijo pins platform-go v15.1.0; v15.3.2 is out.
 - Not on this list: Fijo's schedule domain is not to be ported onto
   platform-go's `series` package. platform-go#1006 settled that Fijo's grid is
   the proving ground and extraction happens later, from it.

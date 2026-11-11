@@ -279,20 +279,30 @@ func (s *Service) BeginLogin(ctx context.Context, scope tenancy.Scope, username 
 	return assertion, nil
 }
 
+// Login is who a passkey assertion proved, and how strongly.
+type Login struct {
+	UserID string
+
+	// UserVerified is whether the authenticator verified the person (a PIN, a
+	// biometric) rather than only that the key was present. Only then is the
+	// passkey two factors on its own; see signin.MultiFactor.
+	UserVerified bool
+}
+
 // FinishLogin verifies the assertion, records the authenticator's sign count,
-// and returns the user it proved. It proves and records; minting a token is
-// the caller's, through the mint package.
-func (s *Service) FinishLogin(ctx context.Context, scope tenancy.Scope, username string, response []byte) (userID string, err error) {
+// and returns the login it proved. It proves and records; minting a token is
+// the caller's, through signin.Service.IssueForPrincipal.
+func (s *Service) FinishLogin(ctx context.Context, scope tenancy.Scope, username string, response []byte) (_ *Login, err error) {
 	ctx, op, done := s.begin(ctx)
 	defer func() { done(err) }()
 
 	if len(response) == 0 {
-		return "", op.Error(ErrEmptyResponse, "finishing passkey login")
+		return nil, op.Error(ErrEmptyResponse, "finishing passkey login")
 	}
 
 	parsed, err := protocol.ParseCredentialRequestResponseBytes(response)
 	if err != nil {
-		return "", op.Error(err, "parsing the passkey assertion")
+		return nil, op.Error(err, "parsing the passkey assertion")
 	}
 
 	flags := passkeys.AuthenticatorFlags{
@@ -308,39 +318,39 @@ func (s *Service) FinishLogin(ctx context.Context, scope tenancy.Scope, username
 	if username == "" {
 		source, sourceErr := s.source(s.client.Reader(), scope)
 		if sourceErr != nil {
-			return "", op.Error(sourceErr, "building the webauthn user source")
+			return nil, op.Error(sourceErr, "building the webauthn user source")
 		}
 
 		proven, credential, err = s.rp.FinishDiscoverableLoginBody(ctx,
 			source.DiscoverableUserHandler(ctx, s.client.Reader(), scope, flags), bytes.NewReader(response))
 		if err != nil {
-			return "", op.Error(err, "finishing discoverable passkey login")
+			return nil, op.Error(err, "finishing discoverable passkey login")
 		}
 	} else {
 		proven, err = s.namedUser(ctx, scope, username, flags)
 		if err != nil {
-			return "", op.Error(err, "assembling the webauthn user")
+			return nil, op.Error(err, "assembling the webauthn user")
 		}
 
 		credential, err = s.rp.FinishLoginBody(ctx, proven, bytes.NewReader(response))
 		if err != nil {
-			return "", op.Error(err, "finishing passkey login")
+			return nil, op.Error(err, "finishing passkey login")
 		}
 	}
 
 	if proven == nil || credential == nil {
-		return "", op.Error(ErrUnknownCredential, "resolving the passkey owner")
+		return nil, op.Error(ErrUnknownCredential, "resolving the passkey owner")
 	}
 
-	userID = string(proven.WebAuthnID())
+	userID := string(proven.WebAuthnID())
 
 	stored, err := s.credentials.GetCredentialByCredentialID(ctx, s.client.Reader(), scope, credential.ID)
 	if err != nil {
-		return "", op.Error(err, "looking up the proven credential")
+		return nil, op.Error(err, "looking up the proven credential")
 	}
 
 	if stored == nil || stored.BelongsToUser != userID {
-		return "", op.Error(ErrUnknownCredential, "checking the proven credential's owner")
+		return nil, op.Error(ErrUnknownCredential, "checking the proven credential's owner")
 	}
 
 	// The sign count is the only clone detection WebAuthn has, and the platform
@@ -351,10 +361,10 @@ func (s *Service) FinishLogin(ctx context.Context, scope tenancy.Scope, username
 
 		return useErr
 	}); err != nil {
-		return "", op.Error(err, "recording the passkey's use")
+		return nil, op.Error(err, "recording the passkey's use")
 	}
 
-	return userID, nil
+	return &Login{UserID: userID, UserVerified: credential.Flags.UserVerified}, nil
 }
 
 // List returns a user's live passkeys.

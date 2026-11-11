@@ -57,8 +57,9 @@ holds, so what authorizes it is the database credential. They register through t
   the global directory, `StudioScope()` is Fijo's tenant), `session` (the server-side record behind
   every access token, one per mint), `interceptor` (bearer token → caller in four revocable reads),
   `auditing` (identity + signin hooks recording to the platform audit log, scoped to the studio),
-  `mint` (a sign-in for a passkey-proven user, to be replaced by `signin.IssueForPrincipal`),
-  `passkeyflow`, `resetmail`.
+  `passkeyflow` (the WebAuthn ceremonies; a proven login mints through the platform's
+  `signin.Service.IssueForPrincipal`, `MultiFactor` when the authenticator verified the person),
+  `resetmail`.
 - `internal/authz/roles/` — the `owner` / `staff` / `service_admin` policy rbac seeds on every
   migration. Fijo's own RPCs are all self-service today and declared `Public` to the enforcer;
   the first RPC that acts on somebody else's row brings the first Fijo permission.
@@ -125,9 +126,10 @@ halves CI runs. Run a single Go test with `go test -run TestName ./internal/...`
 - **Config presence is composition.** A platform block holding nothing but the library's defaults
   is released as unconfigured and never registered; the environment builders set at least one
   field explicitly on every block Fijo depends on. `ValidateForServing` names the missing ones.
-- **envDefault beats the file.** Environment overlay applies an `envDefault` over whatever a file
-  said. That is why `Auth.Sessions` is Fijo's own struct with the database provider fixed rather
-  than the platform's `sessionscfg.Config`, whose `Provider` defaults to `cache`.
+- **Environment, then file, then `envDefault`.** A set `FIJO_` variable beats the file, and the file
+  beats a field's default (fixed in primitives-go v2.17.1; `TestLoadFromFile` pins it). Before
+  that, an `envDefault` overwrote the file, which is part of why `Auth.Sessions` is Fijo's own
+  struct with the database provider fixed rather than the platform's `sessionscfg.Config`.
 - **Tenancy.** The identity directory is `tenancy.Global()` (one directory, studios are accounts in
   it). Fijo rows and audit entries carry the studio: `tenancy.Of(accountID)`. `callers.Principal.Scope()`
   must stay global because identity's gRPC surface reads it as the directory scope.

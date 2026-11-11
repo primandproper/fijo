@@ -14,7 +14,6 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/primandproper/fijo/internal/auth/mint"
 	"github.com/primandproper/fijo/internal/auth/passkeyflow"
 	"github.com/primandproper/fijo/internal/auth/principal"
 	"github.com/primandproper/fijo/internal/auth/session"
@@ -38,10 +37,13 @@ import (
 
 const serverName = "owner_auth_grpc"
 
+// credentialKindPasskey is what a passkey sign-in is recorded as: the hooks
+// see it on the Authentication, and the audit log says which door was used.
+const credentialKindPasskey signin.CredentialKind = "passkey"
+
 // The refusals.
 var (
 	ErrNilPasskeys      = platformerrors.Wrap(platformerrors.ErrNilInputParameter, "nil passkey flow")
-	ErrNilMinter        = platformerrors.Wrap(platformerrors.ErrNilInputParameter, "nil minter")
 	ErrNilPasswordReset = platformerrors.Wrap(platformerrors.ErrNilInputParameter, "nil password reset service")
 	ErrNilSignIn        = platformerrors.Wrap(platformerrors.ErrNilInputParameter, "nil sign-in service")
 	ErrNilSessions      = platformerrors.Wrap(platformerrors.ErrNilInputParameter, "nil session store")
@@ -53,7 +55,6 @@ type Server struct {
 	fijopb.UnimplementedOwnerAuthServiceServer
 
 	passkeys      *passkeyflow.Service
-	minter        *mint.Minter
 	passwordReset *passwordreset.Service
 	signIn        *signin.Service
 	sessions      sessions.Store[session.Data]
@@ -65,7 +66,6 @@ var _ fijopb.OwnerAuthServiceServer = (*Server)(nil)
 // NewServer builds the server.
 func NewServer(
 	flow *passkeyflow.Service,
-	minter *mint.Minter,
 	reset *passwordreset.Service,
 	signIn *signin.Service,
 	store sessions.Store[session.Data],
@@ -74,8 +74,6 @@ func NewServer(
 	switch {
 	case flow == nil:
 		return nil, ErrNilPasskeys
-	case minter == nil:
-		return nil, ErrNilMinter
 	case reset == nil:
 		return nil, ErrNilPasswordReset
 	case signIn == nil:
@@ -86,7 +84,6 @@ func NewServer(
 
 	s := &Server{
 		passkeys:      flow,
-		minter:        minter,
 		passwordReset: reset,
 		signIn:        signIn,
 		sessions:      store,
@@ -267,12 +264,22 @@ func (s *Server) FinishPasskeyLogin(ctx context.Context, req *fijopb.FinishPassk
 		return nil, s.refuse(op, passkeyflow.ErrEmptyResponse, codes.InvalidArgument, "finishing passkey login")
 	}
 
-	userID, err := s.passkeys.FinishLogin(ctx, scope(), strings.TrimSpace(req.GetUsername()), req.GetAssertionJson())
+	login, err := s.passkeys.FinishLogin(ctx, scope(), strings.TrimSpace(req.GetUsername()), req.GetAssertionJson())
 	if err != nil {
 		return nil, s.refuse(op, err, codes.Unauthenticated, "finishing passkey login")
 	}
 
-	signedIn, err := s.minter.IssueForUser(ctx, scope(), userID, "")
+	// The same door a password goes through once it is checked: the same
+	// standing check, claims, lifetimes, refresh family and hooks. A passkey
+	// the authenticator verified the person for is two factors on its own;
+	// one that only proved the key was present is asked for a second, as a
+	// password is.
+	opts := []signin.IssueOption{signin.WithCredentialKind(credentialKindPasskey)}
+	if login.UserVerified {
+		opts = append(opts, signin.MultiFactor())
+	}
+
+	signedIn, err := s.signIn.IssueForPrincipal(ctx, scope(), login.UserID, "", opts...)
 	if err != nil {
 		return nil, s.refuse(op, err, codes.Unauthenticated, "issuing a token for a passkey login")
 	}

@@ -18,7 +18,6 @@ import (
 
 	"github.com/primandproper/fijo/internal/auth/auditing"
 	"github.com/primandproper/fijo/internal/auth/interceptor"
-	"github.com/primandproper/fijo/internal/auth/mint"
 	"github.com/primandproper/fijo/internal/auth/passkeyflow"
 	"github.com/primandproper/fijo/internal/auth/principal"
 	"github.com/primandproper/fijo/internal/auth/resetmail"
@@ -161,8 +160,9 @@ func registerMigrator(i do.Injector) {
 }
 
 // registerAuth registers the sign-in layer: the recorder's hooks, the session
-// store, the platform sign-in service over Fijo's directory, and the passkey,
-// mint and reset flows beside it.
+// store, the platform sign-in service over Fijo's directory, and the passkey
+// and reset flows beside it. A passkey login mints through the sign-in
+// service's IssueForPrincipal, so it gets the token a password does.
 func registerAuth(i do.Injector, cfg *config.Config) {
 	do.Provide(i, func(i do.Injector) (*auditing.Hooks, error) {
 		recorder, err := do.Invoke[audit.Recorder](i)
@@ -321,51 +321,6 @@ func registerAuth(i do.Injector, cfg *config.Config) {
 		}
 
 		return passkeyflow.New(rp, credentials, directory, client, passkeyflow.WithPillars(pillars))
-	})
-
-	do.Provide(i, func(i do.Injector) (*mint.Minter, error) {
-		pillars, err := observability.InvokePillars(i)
-		if err != nil {
-			return nil, err
-		}
-
-		client, err := do.Invoke[database.Client](i)
-		if err != nil {
-			return nil, err
-		}
-
-		directory, err := do.Invoke[identity.Store](i)
-		if err != nil {
-			return nil, err
-		}
-
-		issuer, err := do.Invoke[tokens.Issuer](i)
-		if err != nil {
-			return nil, err
-		}
-
-		refresh, err := do.Invoke[*refreshtokens.SQLStore](i)
-		if err != nil {
-			return nil, err
-		}
-
-		claims, err := do.Invoke[signin.ClaimsBuilder](i)
-		if err != nil {
-			return nil, err
-		}
-
-		hooks, err := do.Invoke[signin.Hooks](i)
-		if err != nil {
-			return nil, err
-		}
-
-		return mint.New(client, directory, issuer, refresh,
-			mint.WithPillars(pillars),
-			mint.WithClaimsBuilder(claims),
-			mint.WithHooks(hooks),
-			mint.WithTokenTTL(cfg.Auth.AccessTokenTTL),
-			mint.WithRefreshTokenTTL(cfg.Auth.RefreshTokenTTL),
-		)
 	})
 
 	do.Provide(i, func(i do.Injector) (*passwordreset.SQLStore, error) {
@@ -560,11 +515,6 @@ func registerServers(i do.Injector) {
 			return nil, err
 		}
 
-		minter, err := do.Invoke[*mint.Minter](i)
-		if err != nil {
-			return nil, err
-		}
-
 		reset, err := do.Invoke[*passwordreset.Service](i)
 		if err != nil {
 			return nil, err
@@ -580,7 +530,7 @@ func registerServers(i do.Injector) {
 			return nil, err
 		}
 
-		return ownerauthgrpc.NewServer(flow, minter, reset, signIn, store, pillars)
+		return ownerauthgrpc.NewServer(flow, reset, signIn, store, pillars)
 	})
 
 	do.Provide(i, func(i do.Injector) (*ownersgrpc.Server, error) {
