@@ -43,11 +43,10 @@ have to be right on the day he turns off Acuity's booking and reminders.
 
 - **The payer on a series.** The payer on an agreement is a contact on the
   household. The money phase's balance ledger and subscriptions need it.
-- **A client's history on screen.** Roster writes are recorded (through the
-  store's `RecordingHooks`, names, emails, phones and notes as digests), and
-  so are an import's runs and the one-offs it books, but nothing reads them
-  back yet. A household's page would read its own entries and those whose
-  `household_id` metadata names it.
+- **An import's runs on screen.** Each run is recorded with its counts
+  (`importing.run`), and nothing reads them back yet. A client's history
+  shows what an import added to them as the owner's own doing, because it
+  was.
 - **Offerings and series are not audited.** Creating or editing them goes
   straight to the store, by hand or by import; only the grid's commands, the
   roster and an import's one-offs and runs record anything.

@@ -75,3 +75,13 @@ WHERE roster_contacts.id = sqlc.arg(id)
 	AND roster_contacts.studio_id = sqlc.arg(studio_id)
 	AND roster_contacts.archived_at IS NULL
 RETURNING *;
+
+-- ListEveryContactOnHousehold is every contact the household has had,
+-- archived ones included, which is what reading its history back needs: an
+-- entry about somebody who has since left is still the household's.
+-- name: ListEveryContactOnHousehold :many
+SELECT *
+FROM roster_contacts
+WHERE roster_contacts.studio_id = sqlc.arg(studio_id)
+	AND roster_contacts.household_id = sqlc.arg(household_id)
+ORDER BY roster_contacts.created_at, roster_contacts.id;

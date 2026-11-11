@@ -18,6 +18,7 @@ import {
   type ServiceError,
   type UntypedServiceImplementation,
 } from "@grpc/grpc-js";
+import { Timestamp } from "../../google/protobuf/timestamp.js";
 
 export const protobufPackage = "fijo.v1";
 
@@ -96,6 +97,51 @@ export function relationshipToJSON(object: Relationship): string {
     case Relationship.RELATIONSHIP_SELF:
       return "RELATIONSHIP_SELF";
     case Relationship.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export enum HistorySubject {
+  HISTORY_SUBJECT_UNSPECIFIED = 0,
+  HISTORY_SUBJECT_HOUSEHOLD = 1,
+  HISTORY_SUBJECT_CONTACT = 2,
+  HISTORY_SUBJECT_ATTENDEE = 3,
+  UNRECOGNIZED = -1,
+}
+
+export function historySubjectFromJSON(object: any): HistorySubject {
+  switch (object) {
+    case 0:
+    case "HISTORY_SUBJECT_UNSPECIFIED":
+      return HistorySubject.HISTORY_SUBJECT_UNSPECIFIED;
+    case 1:
+    case "HISTORY_SUBJECT_HOUSEHOLD":
+      return HistorySubject.HISTORY_SUBJECT_HOUSEHOLD;
+    case 2:
+    case "HISTORY_SUBJECT_CONTACT":
+      return HistorySubject.HISTORY_SUBJECT_CONTACT;
+    case 3:
+    case "HISTORY_SUBJECT_ATTENDEE":
+      return HistorySubject.HISTORY_SUBJECT_ATTENDEE;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return HistorySubject.UNRECOGNIZED;
+  }
+}
+
+export function historySubjectToJSON(object: HistorySubject): string {
+  switch (object) {
+    case HistorySubject.HISTORY_SUBJECT_UNSPECIFIED:
+      return "HISTORY_SUBJECT_UNSPECIFIED";
+    case HistorySubject.HISTORY_SUBJECT_HOUSEHOLD:
+      return "HISTORY_SUBJECT_HOUSEHOLD";
+    case HistorySubject.HISTORY_SUBJECT_CONTACT:
+      return "HISTORY_SUBJECT_CONTACT";
+    case HistorySubject.HISTORY_SUBJECT_ATTENDEE:
+      return "HISTORY_SUBJECT_ATTENDEE";
+    case HistorySubject.UNRECOGNIZED:
     default:
       return "UNRECOGNIZED";
   }
@@ -227,6 +273,37 @@ export interface UpdateAttendeeRequest {
 
 export interface ArchiveAttendeeRequest {
   id: string;
+}
+
+export interface ListHouseholdHistoryRequest {
+  householdId: string;
+  /** At most this many, 50 when unset, never more than 100. */
+  limit: number;
+}
+
+export interface ListHouseholdHistoryResponse {
+  entries: HouseholdHistoryEntry[];
+}
+
+/** HouseholdHistoryEntry is one change to a client or to somebody on it. */
+export interface HouseholdHistoryEntry {
+  id: string;
+  occurredAt:
+    | Date
+    | undefined;
+  /** Who made it; empty when nobody was signed in. */
+  actorUserId: string;
+  subject: HistorySubject;
+  subjectId: string;
+  /** The person's name as the roster has it now; empty for the household. */
+  subjectName: string;
+  /** created, updated or archived. */
+  eventType: string;
+  /**
+   * The fields an update changed, sorted. Their values are not sent: a
+   * name, email, phone or note is kept only as a digest.
+   */
+  changedFields: string[];
 }
 
 function createBaseContact(): Contact {
@@ -1939,6 +2016,353 @@ export const ArchiveAttendeeRequest: MessageFns<ArchiveAttendeeRequest> = {
   },
 };
 
+function createBaseListHouseholdHistoryRequest(): ListHouseholdHistoryRequest {
+  return { householdId: "", limit: 0 };
+}
+
+export const ListHouseholdHistoryRequest: MessageFns<ListHouseholdHistoryRequest> = {
+  encode(message: ListHouseholdHistoryRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.householdId !== "") {
+      writer.uint32(10).string(message.householdId);
+    }
+    if (message.limit !== 0) {
+      writer.uint32(16).int32(message.limit);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListHouseholdHistoryRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListHouseholdHistoryRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.householdId = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 16) {
+            break;
+          }
+
+          message.limit = reader.int32();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListHouseholdHistoryRequest {
+    return {
+      householdId: isSet(object.householdId)
+        ? globalThis.String(object.householdId)
+        : isSet(object.household_id)
+        ? globalThis.String(object.household_id)
+        : "",
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: ListHouseholdHistoryRequest): unknown {
+    const obj: any = {};
+    if (message.householdId !== "") {
+      obj.householdId = message.householdId;
+    }
+    if (message.limit !== 0) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListHouseholdHistoryRequest>, I>>(base?: I): ListHouseholdHistoryRequest {
+    return ListHouseholdHistoryRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListHouseholdHistoryRequest>, I>>(object: I): ListHouseholdHistoryRequest {
+    const message = createBaseListHouseholdHistoryRequest();
+    message.householdId = object.householdId ?? "";
+    message.limit = object.limit ?? 0;
+    return message;
+  },
+};
+
+function createBaseListHouseholdHistoryResponse(): ListHouseholdHistoryResponse {
+  return { entries: [] };
+}
+
+export const ListHouseholdHistoryResponse: MessageFns<ListHouseholdHistoryResponse> = {
+  encode(message: ListHouseholdHistoryResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.entries) {
+      HouseholdHistoryEntry.encode(v!, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListHouseholdHistoryResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListHouseholdHistoryResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.entries.push(HouseholdHistoryEntry.decode(reader, reader.uint32()));
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListHouseholdHistoryResponse {
+    return {
+      entries: globalThis.Array.isArray(object?.entries)
+        ? object.entries.map((e: any) => HouseholdHistoryEntry.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListHouseholdHistoryResponse): unknown {
+    const obj: any = {};
+    if (message.entries?.length) {
+      obj.entries = message.entries.map((e) => HouseholdHistoryEntry.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListHouseholdHistoryResponse>, I>>(base?: I): ListHouseholdHistoryResponse {
+    return ListHouseholdHistoryResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListHouseholdHistoryResponse>, I>>(object: I): ListHouseholdHistoryResponse {
+    const message = createBaseListHouseholdHistoryResponse();
+    message.entries = object.entries?.map((e) => HouseholdHistoryEntry.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseHouseholdHistoryEntry(): HouseholdHistoryEntry {
+  return {
+    id: "",
+    occurredAt: undefined,
+    actorUserId: "",
+    subject: 0,
+    subjectId: "",
+    subjectName: "",
+    eventType: "",
+    changedFields: [],
+  };
+}
+
+export const HouseholdHistoryEntry: MessageFns<HouseholdHistoryEntry> = {
+  encode(message: HouseholdHistoryEntry, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
+      writer.uint32(10).string(message.id);
+    }
+    if (message.occurredAt !== undefined) {
+      Timestamp.encode(toTimestamp(message.occurredAt), writer.uint32(18).fork()).join();
+    }
+    if (message.actorUserId !== "") {
+      writer.uint32(26).string(message.actorUserId);
+    }
+    if (message.subject !== 0) {
+      writer.uint32(32).int32(message.subject);
+    }
+    if (message.subjectId !== "") {
+      writer.uint32(42).string(message.subjectId);
+    }
+    if (message.subjectName !== "") {
+      writer.uint32(50).string(message.subjectName);
+    }
+    if (message.eventType !== "") {
+      writer.uint32(58).string(message.eventType);
+    }
+    for (const v of message.changedFields) {
+      writer.uint32(66).string(v!);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): HouseholdHistoryEntry {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseHouseholdHistoryEntry();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.id = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.occurredAt = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.actorUserId = reader.string();
+          continue;
+        }
+        case 4: {
+          if (tag !== 32) {
+            break;
+          }
+
+          message.subject = reader.int32() as any;
+          continue;
+        }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.subjectId = reader.string();
+          continue;
+        }
+        case 6: {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.subjectName = reader.string();
+          continue;
+        }
+        case 7: {
+          if (tag !== 58) {
+            break;
+          }
+
+          message.eventType = reader.string();
+          continue;
+        }
+        case 8: {
+          if (tag !== 66) {
+            break;
+          }
+
+          message.changedFields.push(reader.string());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): HouseholdHistoryEntry {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      occurredAt: isSet(object.occurredAt)
+        ? fromJsonTimestamp(object.occurredAt)
+        : isSet(object.occurred_at)
+        ? fromJsonTimestamp(object.occurred_at)
+        : undefined,
+      actorUserId: isSet(object.actorUserId)
+        ? globalThis.String(object.actorUserId)
+        : isSet(object.actor_user_id)
+        ? globalThis.String(object.actor_user_id)
+        : "",
+      subject: isSet(object.subject) ? historySubjectFromJSON(object.subject) : 0,
+      subjectId: isSet(object.subjectId)
+        ? globalThis.String(object.subjectId)
+        : isSet(object.subject_id)
+        ? globalThis.String(object.subject_id)
+        : "",
+      subjectName: isSet(object.subjectName)
+        ? globalThis.String(object.subjectName)
+        : isSet(object.subject_name)
+        ? globalThis.String(object.subject_name)
+        : "",
+      eventType: isSet(object.eventType)
+        ? globalThis.String(object.eventType)
+        : isSet(object.event_type)
+        ? globalThis.String(object.event_type)
+        : "",
+      changedFields: globalThis.Array.isArray(object?.changedFields)
+        ? object.changedFields.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.changed_fields)
+        ? object.changed_fields.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: HouseholdHistoryEntry): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.occurredAt !== undefined) {
+      obj.occurredAt = message.occurredAt.toISOString();
+    }
+    if (message.actorUserId !== "") {
+      obj.actorUserId = message.actorUserId;
+    }
+    if (message.subject !== 0) {
+      obj.subject = historySubjectToJSON(message.subject);
+    }
+    if (message.subjectId !== "") {
+      obj.subjectId = message.subjectId;
+    }
+    if (message.subjectName !== "") {
+      obj.subjectName = message.subjectName;
+    }
+    if (message.eventType !== "") {
+      obj.eventType = message.eventType;
+    }
+    if (message.changedFields?.length) {
+      obj.changedFields = message.changedFields;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<HouseholdHistoryEntry>, I>>(base?: I): HouseholdHistoryEntry {
+    return HouseholdHistoryEntry.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<HouseholdHistoryEntry>, I>>(object: I): HouseholdHistoryEntry {
+    const message = createBaseHouseholdHistoryEntry();
+    message.id = object.id ?? "";
+    message.occurredAt = object.occurredAt ?? undefined;
+    message.actorUserId = object.actorUserId ?? "";
+    message.subject = object.subject ?? 0;
+    message.subjectId = object.subjectId ?? "";
+    message.subjectName = object.subjectName ?? "";
+    message.eventType = object.eventType ?? "";
+    message.changedFields = object.changedFields?.map((e) => e) || [];
+    return message;
+  },
+};
+
 export type RosterServiceService = typeof RosterServiceService;
 export const RosterServiceService = {
   listHouseholds: {
@@ -2050,6 +2474,21 @@ export const RosterServiceService = {
     responseSerialize: (value: HouseholdResponse): Buffer => Buffer.from(HouseholdResponse.encode(value).finish()),
     responseDeserialize: (value: Buffer): HouseholdResponse => HouseholdResponse.decode(value),
   },
+  /**
+   * What has changed on a client and the people on it, newest first,
+   * including people who have since been archived.
+   */
+  listHouseholdHistory: {
+    path: "/fijo.v1.RosterService/ListHouseholdHistory" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: ListHouseholdHistoryRequest): Buffer =>
+      Buffer.from(ListHouseholdHistoryRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): ListHouseholdHistoryRequest => ListHouseholdHistoryRequest.decode(value),
+    responseSerialize: (value: ListHouseholdHistoryResponse): Buffer =>
+      Buffer.from(ListHouseholdHistoryResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): ListHouseholdHistoryResponse => ListHouseholdHistoryResponse.decode(value),
+  },
   createAttendee: {
     path: "/fijo.v1.RosterService/CreateAttendee" as const,
     requestStream: false as const,
@@ -2103,6 +2542,11 @@ export interface RosterServiceServer extends UntypedServiceImplementation {
   setContactReminders: handleUnaryCall<SetContactRemindersRequest, HouseholdResponse>;
   /** How long before each lesson the household's two reminders go out. */
   setHouseholdReminders: handleUnaryCall<SetHouseholdRemindersRequest, HouseholdResponse>;
+  /**
+   * What has changed on a client and the people on it, newest first,
+   * including people who have since been archived.
+   */
+  listHouseholdHistory: handleUnaryCall<ListHouseholdHistoryRequest, ListHouseholdHistoryResponse>;
   createAttendee: handleUnaryCall<CreateAttendeeRequest, HouseholdResponse>;
   updateAttendee: handleUnaryCall<UpdateAttendeeRequest, HouseholdResponse>;
   archiveAttendee: handleUnaryCall<ArchiveAttendeeRequest, HouseholdResponse>;
@@ -2269,6 +2713,25 @@ export interface RosterServiceClient extends Client {
     options: Partial<CallOptions>,
     callback: (error: ServiceError | null, response: HouseholdResponse) => void,
   ): ClientUnaryCall;
+  /**
+   * What has changed on a client and the people on it, newest first,
+   * including people who have since been archived.
+   */
+  listHouseholdHistory(
+    request: ListHouseholdHistoryRequest,
+    callback: (error: ServiceError | null, response: ListHouseholdHistoryResponse) => void,
+  ): ClientUnaryCall;
+  listHouseholdHistory(
+    request: ListHouseholdHistoryRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: ListHouseholdHistoryResponse) => void,
+  ): ClientUnaryCall;
+  listHouseholdHistory(
+    request: ListHouseholdHistoryRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: ListHouseholdHistoryResponse) => void,
+  ): ClientUnaryCall;
   createAttendee(
     request: CreateAttendeeRequest,
     callback: (error: ServiceError | null, response: HouseholdResponse) => void,
@@ -2336,6 +2799,28 @@ export type DeepPartial<T> = T extends Builtin ? T
 type KeysOfUnion<T> = T extends T ? keyof T : never;
 export type Exact<P, I extends P> = P extends Builtin ? P
   : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+
+function toTimestamp(date: Date): Timestamp {
+  const seconds = Math.trunc(date.getTime() / 1_000);
+  const nanos = (date.getTime() % 1_000) * 1_000_000;
+  return { seconds, nanos };
+}
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;

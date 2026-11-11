@@ -73,6 +73,7 @@ import {
   type Contact,
   type Household,
   type HouseholdResponse,
+  type ListHouseholdHistoryResponse,
   type ListHouseholdsResponse,
   type NewContact,
 } from './generated/fijo/v1/roster.js';
@@ -306,6 +307,9 @@ export function createClients(config: ClientConfig) {
       createAttendee: rost<{ attendee: Attendee }, HouseholdResponse>(rosterClient.createAttendee),
       updateAttendee: rost<{ attendee: Attendee }, HouseholdResponse>(rosterClient.updateAttendee),
       archiveAttendee: rost<{ id: string }, HouseholdResponse>(rosterClient.archiveAttendee),
+      listHistory: rost<{ householdId: string; limit: number }, ListHouseholdHistoryResponse>(
+        rosterClient.listHouseholdHistory,
+      ),
     },
     imports: {
       previewAcuity: imp<PreviewAcuityImportRequest, ImportPreview>(importClient.previewAcuityImport),

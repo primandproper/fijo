@@ -630,7 +630,13 @@ func registerRosterServer(i do.Injector) {
 			return nil, err
 		}
 
-		return rostergrpc.NewServer(store, lessons, zones, client, pillars)
+		var opts []rostergrpc.Option
+
+		if reader, readerErr := do.Invoke[audit.Reader](i); readerErr == nil {
+			opts = append(opts, rostergrpc.WithHistory(reader))
+		}
+
+		return rostergrpc.NewServer(store, lessons, zones, client, pillars, opts...)
 	})
 }
 

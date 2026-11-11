@@ -23,6 +23,12 @@ type Querier interface {
 	ListAttendeesForHousehold(ctx context.Context, db DBTX, arg *ListAttendeesForHouseholdParams) ([]string, error)
 	ListAttendeesForHouseholds(ctx context.Context, db DBTX, arg *ListAttendeesForHouseholdsParams) ([]*RosterAttendees, error)
 	ListContactsForHouseholds(ctx context.Context, db DBTX, arg *ListContactsForHouseholdsParams) ([]*RosterContacts, error)
+	// ListEveryAttendeeOnHousehold is ListEveryContactOnHousehold for attendees.
+	ListEveryAttendeeOnHousehold(ctx context.Context, db DBTX, arg *ListEveryAttendeeOnHouseholdParams) ([]*RosterAttendees, error)
+	// ListEveryContactOnHousehold is every contact the household has had,
+	// archived ones included, which is what reading its history back needs: an
+	// entry about somebody who has since left is still the household's.
+	ListEveryContactOnHousehold(ctx context.Context, db DBTX, arg *ListEveryContactOnHouseholdParams) ([]*RosterContacts, error)
 	ListHouseholds(ctx context.Context, db DBTX, arg *ListHouseholdsParams) ([]*RosterHouseholds, error)
 	// SetContactReminders is the owner saying a contact gets no reminders, or
 	// gets them again.

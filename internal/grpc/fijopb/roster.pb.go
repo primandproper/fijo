@@ -21,6 +21,7 @@ import (
 
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 )
 
 const (
@@ -128,6 +129,58 @@ func (x Relationship) Number() protoreflect.EnumNumber {
 // Deprecated: Use Relationship.Descriptor instead.
 func (Relationship) EnumDescriptor() ([]byte, []int) {
 	return file_fijo_v1_roster_proto_rawDescGZIP(), []int{1}
+}
+
+type HistorySubject int32
+
+const (
+	HistorySubject_HISTORY_SUBJECT_UNSPECIFIED HistorySubject = 0
+	HistorySubject_HISTORY_SUBJECT_HOUSEHOLD   HistorySubject = 1
+	HistorySubject_HISTORY_SUBJECT_CONTACT     HistorySubject = 2
+	HistorySubject_HISTORY_SUBJECT_ATTENDEE    HistorySubject = 3
+)
+
+// Enum value maps for HistorySubject.
+var (
+	HistorySubject_name = map[int32]string{
+		0: "HISTORY_SUBJECT_UNSPECIFIED",
+		1: "HISTORY_SUBJECT_HOUSEHOLD",
+		2: "HISTORY_SUBJECT_CONTACT",
+		3: "HISTORY_SUBJECT_ATTENDEE",
+	}
+	HistorySubject_value = map[string]int32{
+		"HISTORY_SUBJECT_UNSPECIFIED": 0,
+		"HISTORY_SUBJECT_HOUSEHOLD":   1,
+		"HISTORY_SUBJECT_CONTACT":     2,
+		"HISTORY_SUBJECT_ATTENDEE":    3,
+	}
+)
+
+func (x HistorySubject) Enum() *HistorySubject {
+	p := new(HistorySubject)
+	*p = x
+	return p
+}
+
+func (x HistorySubject) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (HistorySubject) Descriptor() protoreflect.EnumDescriptor {
+	return file_fijo_v1_roster_proto_enumTypes[2].Descriptor()
+}
+
+func (HistorySubject) Type() protoreflect.EnumType {
+	return &file_fijo_v1_roster_proto_enumTypes[2]
+}
+
+func (x HistorySubject) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use HistorySubject.Descriptor instead.
+func (HistorySubject) EnumDescriptor() ([]byte, []int) {
+	return file_fijo_v1_roster_proto_rawDescGZIP(), []int{2}
 }
 
 type Contact struct {
@@ -1241,11 +1294,214 @@ func (x *ArchiveAttendeeRequest) GetId() string {
 	return ""
 }
 
+type ListHouseholdHistoryRequest struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	HouseholdId string                 `protobuf:"bytes,1,opt,name=household_id,json=householdId,proto3" json:"household_id,omitempty"`
+	// At most this many, 50 when unset, never more than 100.
+	Limit         int32 `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListHouseholdHistoryRequest) Reset() {
+	*x = ListHouseholdHistoryRequest{}
+	mi := &file_fijo_v1_roster_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListHouseholdHistoryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListHouseholdHistoryRequest) ProtoMessage() {}
+
+func (x *ListHouseholdHistoryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_fijo_v1_roster_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListHouseholdHistoryRequest.ProtoReflect.Descriptor instead.
+func (*ListHouseholdHistoryRequest) Descriptor() ([]byte, []int) {
+	return file_fijo_v1_roster_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *ListHouseholdHistoryRequest) GetHouseholdId() string {
+	if x != nil {
+		return x.HouseholdId
+	}
+	return ""
+}
+
+func (x *ListHouseholdHistoryRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+type ListHouseholdHistoryResponse struct {
+	state         protoimpl.MessageState   `protogen:"open.v1"`
+	Entries       []*HouseholdHistoryEntry `protobuf:"bytes,1,rep,name=entries,proto3" json:"entries,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListHouseholdHistoryResponse) Reset() {
+	*x = ListHouseholdHistoryResponse{}
+	mi := &file_fijo_v1_roster_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListHouseholdHistoryResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListHouseholdHistoryResponse) ProtoMessage() {}
+
+func (x *ListHouseholdHistoryResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_fijo_v1_roster_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListHouseholdHistoryResponse.ProtoReflect.Descriptor instead.
+func (*ListHouseholdHistoryResponse) Descriptor() ([]byte, []int) {
+	return file_fijo_v1_roster_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *ListHouseholdHistoryResponse) GetEntries() []*HouseholdHistoryEntry {
+	if x != nil {
+		return x.Entries
+	}
+	return nil
+}
+
+// HouseholdHistoryEntry is one change to a client or to somebody on it.
+type HouseholdHistoryEntry struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	Id         string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	OccurredAt *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=occurred_at,json=occurredAt,proto3" json:"occurred_at,omitempty"`
+	// Who made it; empty when nobody was signed in.
+	ActorUserId string         `protobuf:"bytes,3,opt,name=actor_user_id,json=actorUserId,proto3" json:"actor_user_id,omitempty"`
+	Subject     HistorySubject `protobuf:"varint,4,opt,name=subject,proto3,enum=fijo.v1.HistorySubject" json:"subject,omitempty"`
+	SubjectId   string         `protobuf:"bytes,5,opt,name=subject_id,json=subjectId,proto3" json:"subject_id,omitempty"`
+	// The person's name as the roster has it now; empty for the household.
+	SubjectName string `protobuf:"bytes,6,opt,name=subject_name,json=subjectName,proto3" json:"subject_name,omitempty"`
+	// created, updated or archived.
+	EventType string `protobuf:"bytes,7,opt,name=event_type,json=eventType,proto3" json:"event_type,omitempty"`
+	// The fields an update changed, sorted. Their values are not sent: a
+	// name, email, phone or note is kept only as a digest.
+	ChangedFields []string `protobuf:"bytes,8,rep,name=changed_fields,json=changedFields,proto3" json:"changed_fields,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HouseholdHistoryEntry) Reset() {
+	*x = HouseholdHistoryEntry{}
+	mi := &file_fijo_v1_roster_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HouseholdHistoryEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HouseholdHistoryEntry) ProtoMessage() {}
+
+func (x *HouseholdHistoryEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_fijo_v1_roster_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HouseholdHistoryEntry.ProtoReflect.Descriptor instead.
+func (*HouseholdHistoryEntry) Descriptor() ([]byte, []int) {
+	return file_fijo_v1_roster_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *HouseholdHistoryEntry) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *HouseholdHistoryEntry) GetOccurredAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.OccurredAt
+	}
+	return nil
+}
+
+func (x *HouseholdHistoryEntry) GetActorUserId() string {
+	if x != nil {
+		return x.ActorUserId
+	}
+	return ""
+}
+
+func (x *HouseholdHistoryEntry) GetSubject() HistorySubject {
+	if x != nil {
+		return x.Subject
+	}
+	return HistorySubject_HISTORY_SUBJECT_UNSPECIFIED
+}
+
+func (x *HouseholdHistoryEntry) GetSubjectId() string {
+	if x != nil {
+		return x.SubjectId
+	}
+	return ""
+}
+
+func (x *HouseholdHistoryEntry) GetSubjectName() string {
+	if x != nil {
+		return x.SubjectName
+	}
+	return ""
+}
+
+func (x *HouseholdHistoryEntry) GetEventType() string {
+	if x != nil {
+		return x.EventType
+	}
+	return ""
+}
+
+func (x *HouseholdHistoryEntry) GetChangedFields() []string {
+	if x != nil {
+		return x.ChangedFields
+	}
+	return nil
+}
+
 var File_fijo_v1_roster_proto protoreflect.FileDescriptor
 
 const file_fijo_v1_roster_proto_rawDesc = "" +
 	"\n" +
-	"\x14fijo/v1/roster.proto\x12\afijo.v1\"\xc4\x02\n" +
+	"\x14fijo/v1/roster.proto\x12\afijo.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc4\x02\n" +
 	"\aContact\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12!\n" +
 	"\fhousehold_id\x18\x02 \x01(\tR\vhouseholdId\x12\x12\n" +
@@ -1318,7 +1574,24 @@ const file_fijo_v1_roster_proto_rawDesc = "" +
 	"\x15UpdateAttendeeRequest\x12-\n" +
 	"\battendee\x18\x01 \x01(\v2\x11.fijo.v1.AttendeeR\battendee\"(\n" +
 	"\x16ArchiveAttendeeRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id*F\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"V\n" +
+	"\x1bListHouseholdHistoryRequest\x12!\n" +
+	"\fhousehold_id\x18\x01 \x01(\tR\vhouseholdId\x12\x14\n" +
+	"\x05limit\x18\x02 \x01(\x05R\x05limit\"X\n" +
+	"\x1cListHouseholdHistoryResponse\x128\n" +
+	"\aentries\x18\x01 \x03(\v2\x1e.fijo.v1.HouseholdHistoryEntryR\aentries\"\xc3\x02\n" +
+	"\x15HouseholdHistoryEntry\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12;\n" +
+	"\voccurred_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"occurredAt\x12\"\n" +
+	"\ractor_user_id\x18\x03 \x01(\tR\vactorUserId\x121\n" +
+	"\asubject\x18\x04 \x01(\x0e2\x17.fijo.v1.HistorySubjectR\asubject\x12\x1d\n" +
+	"\n" +
+	"subject_id\x18\x05 \x01(\tR\tsubjectId\x12!\n" +
+	"\fsubject_name\x18\x06 \x01(\tR\vsubjectName\x12\x1d\n" +
+	"\n" +
+	"event_type\x18\a \x01(\tR\teventType\x12%\n" +
+	"\x0echanged_fields\x18\b \x03(\tR\rchangedFields*F\n" +
 	"\bLanguage\x12\x18\n" +
 	"\x14LANGUAGE_UNSPECIFIED\x10\x00\x12\x0f\n" +
 	"\vLANGUAGE_EN\x10\x01\x12\x0f\n" +
@@ -1326,7 +1599,12 @@ const file_fijo_v1_roster_proto_rawDesc = "" +
 	"\fRelationship\x12\x1c\n" +
 	"\x18RELATIONSHIP_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15RELATIONSHIP_GUARDIAN\x10\x01\x12\x15\n" +
-	"\x11RELATIONSHIP_SELF\x10\x022\xab\b\n" +
+	"\x11RELATIONSHIP_SELF\x10\x02*\x8b\x01\n" +
+	"\x0eHistorySubject\x12\x1f\n" +
+	"\x1bHISTORY_SUBJECT_UNSPECIFIED\x10\x00\x12\x1d\n" +
+	"\x19HISTORY_SUBJECT_HOUSEHOLD\x10\x01\x12\x1b\n" +
+	"\x17HISTORY_SUBJECT_CONTACT\x10\x02\x12\x1c\n" +
+	"\x18HISTORY_SUBJECT_ATTENDEE\x10\x032\x90\t\n" +
 	"\rRosterService\x12Q\n" +
 	"\x0eListHouseholds\x12\x1e.fijo.v1.ListHouseholdsRequest\x1a\x1f.fijo.v1.ListHouseholdsResponse\x12H\n" +
 	"\fGetHousehold\x12\x1c.fijo.v1.GetHouseholdRequest\x1a\x1a.fijo.v1.HouseholdResponse\x12N\n" +
@@ -1337,7 +1615,8 @@ const file_fijo_v1_roster_proto_rawDesc = "" +
 	"\rUpdateContact\x12\x1d.fijo.v1.UpdateContactRequest\x1a\x1a.fijo.v1.HouseholdResponse\x12L\n" +
 	"\x0eArchiveContact\x12\x1e.fijo.v1.ArchiveContactRequest\x1a\x1a.fijo.v1.HouseholdResponse\x12V\n" +
 	"\x13SetContactReminders\x12#.fijo.v1.SetContactRemindersRequest\x1a\x1a.fijo.v1.HouseholdResponse\x12Z\n" +
-	"\x15SetHouseholdReminders\x12%.fijo.v1.SetHouseholdRemindersRequest\x1a\x1a.fijo.v1.HouseholdResponse\x12L\n" +
+	"\x15SetHouseholdReminders\x12%.fijo.v1.SetHouseholdRemindersRequest\x1a\x1a.fijo.v1.HouseholdResponse\x12c\n" +
+	"\x14ListHouseholdHistory\x12$.fijo.v1.ListHouseholdHistoryRequest\x1a%.fijo.v1.ListHouseholdHistoryResponse\x12L\n" +
 	"\x0eCreateAttendee\x12\x1e.fijo.v1.CreateAttendeeRequest\x1a\x1a.fijo.v1.HouseholdResponse\x12L\n" +
 	"\x0eUpdateAttendee\x12\x1e.fijo.v1.UpdateAttendeeRequest\x1a\x1a.fijo.v1.HouseholdResponse\x12N\n" +
 	"\x0fArchiveAttendee\x12\x1f.fijo.v1.ArchiveAttendeeRequest\x1a\x1a.fijo.v1.HouseholdResponseB;Z9github.com/primandproper/fijo/internal/grpc/fijopb;fijopbb\x06proto3"
@@ -1354,81 +1633,91 @@ func file_fijo_v1_roster_proto_rawDescGZIP() []byte {
 	return file_fijo_v1_roster_proto_rawDescData
 }
 
-var file_fijo_v1_roster_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_fijo_v1_roster_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
+var file_fijo_v1_roster_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_fijo_v1_roster_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
 var file_fijo_v1_roster_proto_goTypes = []any{
 	(Language)(0),                        // 0: fijo.v1.Language
 	(Relationship)(0),                    // 1: fijo.v1.Relationship
-	(*Contact)(nil),                      // 2: fijo.v1.Contact
-	(*Attendee)(nil),                     // 3: fijo.v1.Attendee
-	(*Household)(nil),                    // 4: fijo.v1.Household
-	(*ListHouseholdsRequest)(nil),        // 5: fijo.v1.ListHouseholdsRequest
-	(*ListHouseholdsResponse)(nil),       // 6: fijo.v1.ListHouseholdsResponse
-	(*GetHouseholdRequest)(nil),          // 7: fijo.v1.GetHouseholdRequest
-	(*HouseholdResponse)(nil),            // 8: fijo.v1.HouseholdResponse
-	(*NewContact)(nil),                   // 9: fijo.v1.NewContact
-	(*CreateHouseholdRequest)(nil),       // 10: fijo.v1.CreateHouseholdRequest
-	(*UpdateHouseholdRequest)(nil),       // 11: fijo.v1.UpdateHouseholdRequest
-	(*ArchiveHouseholdRequest)(nil),      // 12: fijo.v1.ArchiveHouseholdRequest
-	(*ArchiveHouseholdResponse)(nil),     // 13: fijo.v1.ArchiveHouseholdResponse
-	(*CreateContactRequest)(nil),         // 14: fijo.v1.CreateContactRequest
-	(*UpdateContactRequest)(nil),         // 15: fijo.v1.UpdateContactRequest
-	(*ArchiveContactRequest)(nil),        // 16: fijo.v1.ArchiveContactRequest
-	(*SetContactRemindersRequest)(nil),   // 17: fijo.v1.SetContactRemindersRequest
-	(*SetHouseholdRemindersRequest)(nil), // 18: fijo.v1.SetHouseholdRemindersRequest
-	(*CreateAttendeeRequest)(nil),        // 19: fijo.v1.CreateAttendeeRequest
-	(*UpdateAttendeeRequest)(nil),        // 20: fijo.v1.UpdateAttendeeRequest
-	(*ArchiveAttendeeRequest)(nil),       // 21: fijo.v1.ArchiveAttendeeRequest
+	(HistorySubject)(0),                  // 2: fijo.v1.HistorySubject
+	(*Contact)(nil),                      // 3: fijo.v1.Contact
+	(*Attendee)(nil),                     // 4: fijo.v1.Attendee
+	(*Household)(nil),                    // 5: fijo.v1.Household
+	(*ListHouseholdsRequest)(nil),        // 6: fijo.v1.ListHouseholdsRequest
+	(*ListHouseholdsResponse)(nil),       // 7: fijo.v1.ListHouseholdsResponse
+	(*GetHouseholdRequest)(nil),          // 8: fijo.v1.GetHouseholdRequest
+	(*HouseholdResponse)(nil),            // 9: fijo.v1.HouseholdResponse
+	(*NewContact)(nil),                   // 10: fijo.v1.NewContact
+	(*CreateHouseholdRequest)(nil),       // 11: fijo.v1.CreateHouseholdRequest
+	(*UpdateHouseholdRequest)(nil),       // 12: fijo.v1.UpdateHouseholdRequest
+	(*ArchiveHouseholdRequest)(nil),      // 13: fijo.v1.ArchiveHouseholdRequest
+	(*ArchiveHouseholdResponse)(nil),     // 14: fijo.v1.ArchiveHouseholdResponse
+	(*CreateContactRequest)(nil),         // 15: fijo.v1.CreateContactRequest
+	(*UpdateContactRequest)(nil),         // 16: fijo.v1.UpdateContactRequest
+	(*ArchiveContactRequest)(nil),        // 17: fijo.v1.ArchiveContactRequest
+	(*SetContactRemindersRequest)(nil),   // 18: fijo.v1.SetContactRemindersRequest
+	(*SetHouseholdRemindersRequest)(nil), // 19: fijo.v1.SetHouseholdRemindersRequest
+	(*CreateAttendeeRequest)(nil),        // 20: fijo.v1.CreateAttendeeRequest
+	(*UpdateAttendeeRequest)(nil),        // 21: fijo.v1.UpdateAttendeeRequest
+	(*ArchiveAttendeeRequest)(nil),       // 22: fijo.v1.ArchiveAttendeeRequest
+	(*ListHouseholdHistoryRequest)(nil),  // 23: fijo.v1.ListHouseholdHistoryRequest
+	(*ListHouseholdHistoryResponse)(nil), // 24: fijo.v1.ListHouseholdHistoryResponse
+	(*HouseholdHistoryEntry)(nil),        // 25: fijo.v1.HouseholdHistoryEntry
+	(*timestamppb.Timestamp)(nil),        // 26: google.protobuf.Timestamp
 }
 var file_fijo_v1_roster_proto_depIdxs = []int32{
 	0,  // 0: fijo.v1.Contact.language:type_name -> fijo.v1.Language
 	1,  // 1: fijo.v1.Contact.relationship:type_name -> fijo.v1.Relationship
 	0,  // 2: fijo.v1.Attendee.language:type_name -> fijo.v1.Language
 	0,  // 3: fijo.v1.Household.language:type_name -> fijo.v1.Language
-	2,  // 4: fijo.v1.Household.contacts:type_name -> fijo.v1.Contact
-	3,  // 5: fijo.v1.Household.attendees:type_name -> fijo.v1.Attendee
-	4,  // 6: fijo.v1.ListHouseholdsResponse.households:type_name -> fijo.v1.Household
-	4,  // 7: fijo.v1.HouseholdResponse.household:type_name -> fijo.v1.Household
-	2,  // 8: fijo.v1.NewContact.contact:type_name -> fijo.v1.Contact
-	4,  // 9: fijo.v1.CreateHouseholdRequest.household:type_name -> fijo.v1.Household
-	9,  // 10: fijo.v1.CreateHouseholdRequest.contacts:type_name -> fijo.v1.NewContact
-	3,  // 11: fijo.v1.CreateHouseholdRequest.attendees:type_name -> fijo.v1.Attendee
-	4,  // 12: fijo.v1.UpdateHouseholdRequest.household:type_name -> fijo.v1.Household
-	2,  // 13: fijo.v1.CreateContactRequest.contact:type_name -> fijo.v1.Contact
-	2,  // 14: fijo.v1.UpdateContactRequest.contact:type_name -> fijo.v1.Contact
-	3,  // 15: fijo.v1.CreateAttendeeRequest.attendee:type_name -> fijo.v1.Attendee
-	3,  // 16: fijo.v1.UpdateAttendeeRequest.attendee:type_name -> fijo.v1.Attendee
-	5,  // 17: fijo.v1.RosterService.ListHouseholds:input_type -> fijo.v1.ListHouseholdsRequest
-	7,  // 18: fijo.v1.RosterService.GetHousehold:input_type -> fijo.v1.GetHouseholdRequest
-	10, // 19: fijo.v1.RosterService.CreateHousehold:input_type -> fijo.v1.CreateHouseholdRequest
-	11, // 20: fijo.v1.RosterService.UpdateHousehold:input_type -> fijo.v1.UpdateHouseholdRequest
-	12, // 21: fijo.v1.RosterService.ArchiveHousehold:input_type -> fijo.v1.ArchiveHouseholdRequest
-	14, // 22: fijo.v1.RosterService.CreateContact:input_type -> fijo.v1.CreateContactRequest
-	15, // 23: fijo.v1.RosterService.UpdateContact:input_type -> fijo.v1.UpdateContactRequest
-	16, // 24: fijo.v1.RosterService.ArchiveContact:input_type -> fijo.v1.ArchiveContactRequest
-	17, // 25: fijo.v1.RosterService.SetContactReminders:input_type -> fijo.v1.SetContactRemindersRequest
-	18, // 26: fijo.v1.RosterService.SetHouseholdReminders:input_type -> fijo.v1.SetHouseholdRemindersRequest
-	19, // 27: fijo.v1.RosterService.CreateAttendee:input_type -> fijo.v1.CreateAttendeeRequest
-	20, // 28: fijo.v1.RosterService.UpdateAttendee:input_type -> fijo.v1.UpdateAttendeeRequest
-	21, // 29: fijo.v1.RosterService.ArchiveAttendee:input_type -> fijo.v1.ArchiveAttendeeRequest
-	6,  // 30: fijo.v1.RosterService.ListHouseholds:output_type -> fijo.v1.ListHouseholdsResponse
-	8,  // 31: fijo.v1.RosterService.GetHousehold:output_type -> fijo.v1.HouseholdResponse
-	8,  // 32: fijo.v1.RosterService.CreateHousehold:output_type -> fijo.v1.HouseholdResponse
-	8,  // 33: fijo.v1.RosterService.UpdateHousehold:output_type -> fijo.v1.HouseholdResponse
-	13, // 34: fijo.v1.RosterService.ArchiveHousehold:output_type -> fijo.v1.ArchiveHouseholdResponse
-	8,  // 35: fijo.v1.RosterService.CreateContact:output_type -> fijo.v1.HouseholdResponse
-	8,  // 36: fijo.v1.RosterService.UpdateContact:output_type -> fijo.v1.HouseholdResponse
-	8,  // 37: fijo.v1.RosterService.ArchiveContact:output_type -> fijo.v1.HouseholdResponse
-	8,  // 38: fijo.v1.RosterService.SetContactReminders:output_type -> fijo.v1.HouseholdResponse
-	8,  // 39: fijo.v1.RosterService.SetHouseholdReminders:output_type -> fijo.v1.HouseholdResponse
-	8,  // 40: fijo.v1.RosterService.CreateAttendee:output_type -> fijo.v1.HouseholdResponse
-	8,  // 41: fijo.v1.RosterService.UpdateAttendee:output_type -> fijo.v1.HouseholdResponse
-	8,  // 42: fijo.v1.RosterService.ArchiveAttendee:output_type -> fijo.v1.HouseholdResponse
-	30, // [30:43] is the sub-list for method output_type
-	17, // [17:30] is the sub-list for method input_type
-	17, // [17:17] is the sub-list for extension type_name
-	17, // [17:17] is the sub-list for extension extendee
-	0,  // [0:17] is the sub-list for field type_name
+	3,  // 4: fijo.v1.Household.contacts:type_name -> fijo.v1.Contact
+	4,  // 5: fijo.v1.Household.attendees:type_name -> fijo.v1.Attendee
+	5,  // 6: fijo.v1.ListHouseholdsResponse.households:type_name -> fijo.v1.Household
+	5,  // 7: fijo.v1.HouseholdResponse.household:type_name -> fijo.v1.Household
+	3,  // 8: fijo.v1.NewContact.contact:type_name -> fijo.v1.Contact
+	5,  // 9: fijo.v1.CreateHouseholdRequest.household:type_name -> fijo.v1.Household
+	10, // 10: fijo.v1.CreateHouseholdRequest.contacts:type_name -> fijo.v1.NewContact
+	4,  // 11: fijo.v1.CreateHouseholdRequest.attendees:type_name -> fijo.v1.Attendee
+	5,  // 12: fijo.v1.UpdateHouseholdRequest.household:type_name -> fijo.v1.Household
+	3,  // 13: fijo.v1.CreateContactRequest.contact:type_name -> fijo.v1.Contact
+	3,  // 14: fijo.v1.UpdateContactRequest.contact:type_name -> fijo.v1.Contact
+	4,  // 15: fijo.v1.CreateAttendeeRequest.attendee:type_name -> fijo.v1.Attendee
+	4,  // 16: fijo.v1.UpdateAttendeeRequest.attendee:type_name -> fijo.v1.Attendee
+	25, // 17: fijo.v1.ListHouseholdHistoryResponse.entries:type_name -> fijo.v1.HouseholdHistoryEntry
+	26, // 18: fijo.v1.HouseholdHistoryEntry.occurred_at:type_name -> google.protobuf.Timestamp
+	2,  // 19: fijo.v1.HouseholdHistoryEntry.subject:type_name -> fijo.v1.HistorySubject
+	6,  // 20: fijo.v1.RosterService.ListHouseholds:input_type -> fijo.v1.ListHouseholdsRequest
+	8,  // 21: fijo.v1.RosterService.GetHousehold:input_type -> fijo.v1.GetHouseholdRequest
+	11, // 22: fijo.v1.RosterService.CreateHousehold:input_type -> fijo.v1.CreateHouseholdRequest
+	12, // 23: fijo.v1.RosterService.UpdateHousehold:input_type -> fijo.v1.UpdateHouseholdRequest
+	13, // 24: fijo.v1.RosterService.ArchiveHousehold:input_type -> fijo.v1.ArchiveHouseholdRequest
+	15, // 25: fijo.v1.RosterService.CreateContact:input_type -> fijo.v1.CreateContactRequest
+	16, // 26: fijo.v1.RosterService.UpdateContact:input_type -> fijo.v1.UpdateContactRequest
+	17, // 27: fijo.v1.RosterService.ArchiveContact:input_type -> fijo.v1.ArchiveContactRequest
+	18, // 28: fijo.v1.RosterService.SetContactReminders:input_type -> fijo.v1.SetContactRemindersRequest
+	19, // 29: fijo.v1.RosterService.SetHouseholdReminders:input_type -> fijo.v1.SetHouseholdRemindersRequest
+	23, // 30: fijo.v1.RosterService.ListHouseholdHistory:input_type -> fijo.v1.ListHouseholdHistoryRequest
+	20, // 31: fijo.v1.RosterService.CreateAttendee:input_type -> fijo.v1.CreateAttendeeRequest
+	21, // 32: fijo.v1.RosterService.UpdateAttendee:input_type -> fijo.v1.UpdateAttendeeRequest
+	22, // 33: fijo.v1.RosterService.ArchiveAttendee:input_type -> fijo.v1.ArchiveAttendeeRequest
+	7,  // 34: fijo.v1.RosterService.ListHouseholds:output_type -> fijo.v1.ListHouseholdsResponse
+	9,  // 35: fijo.v1.RosterService.GetHousehold:output_type -> fijo.v1.HouseholdResponse
+	9,  // 36: fijo.v1.RosterService.CreateHousehold:output_type -> fijo.v1.HouseholdResponse
+	9,  // 37: fijo.v1.RosterService.UpdateHousehold:output_type -> fijo.v1.HouseholdResponse
+	14, // 38: fijo.v1.RosterService.ArchiveHousehold:output_type -> fijo.v1.ArchiveHouseholdResponse
+	9,  // 39: fijo.v1.RosterService.CreateContact:output_type -> fijo.v1.HouseholdResponse
+	9,  // 40: fijo.v1.RosterService.UpdateContact:output_type -> fijo.v1.HouseholdResponse
+	9,  // 41: fijo.v1.RosterService.ArchiveContact:output_type -> fijo.v1.HouseholdResponse
+	9,  // 42: fijo.v1.RosterService.SetContactReminders:output_type -> fijo.v1.HouseholdResponse
+	9,  // 43: fijo.v1.RosterService.SetHouseholdReminders:output_type -> fijo.v1.HouseholdResponse
+	24, // 44: fijo.v1.RosterService.ListHouseholdHistory:output_type -> fijo.v1.ListHouseholdHistoryResponse
+	9,  // 45: fijo.v1.RosterService.CreateAttendee:output_type -> fijo.v1.HouseholdResponse
+	9,  // 46: fijo.v1.RosterService.UpdateAttendee:output_type -> fijo.v1.HouseholdResponse
+	9,  // 47: fijo.v1.RosterService.ArchiveAttendee:output_type -> fijo.v1.HouseholdResponse
+	34, // [34:48] is the sub-list for method output_type
+	20, // [20:34] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_fijo_v1_roster_proto_init() }
@@ -1441,8 +1730,8 @@ func file_fijo_v1_roster_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_fijo_v1_roster_proto_rawDesc), len(file_fijo_v1_roster_proto_rawDesc)),
-			NumEnums:      2,
-			NumMessages:   20,
+			NumEnums:      3,
+			NumMessages:   23,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

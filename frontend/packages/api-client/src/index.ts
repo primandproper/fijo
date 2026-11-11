@@ -17,10 +17,12 @@ export {
 export {
   Language,
   Relationship,
+  HistorySubject,
   type Household,
   type Contact,
   type Attendee,
   type NewContact,
+  type HouseholdHistoryEntry,
 } from './generated/fijo/v1/roster.js';
 export type {
   ImportPreview,

@@ -11,8 +11,11 @@
 package rostergrpc
 
 import (
+	"cmp"
 	"context"
 	"errors"
+	"maps"
+	"slices"
 	"strings"
 	"time"
 
@@ -21,15 +24,18 @@ import (
 	"github.com/primandproper/fijo/internal/domain/schedule"
 	"github.com/primandproper/fijo/internal/grpc/fijopb"
 
+	"github.com/primandproper/platform-go/v15/audit"
 	authzgrpc "github.com/primandproper/primitives-go/v2/authorization/grpc"
 	"github.com/primandproper/primitives-go/v2/database"
 	platformerrors "github.com/primandproper/primitives-go/v2/errors"
 	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
+	"github.com/primandproper/primitives-go/v2/filtering"
 	"github.com/primandproper/primitives-go/v2/observability"
 	"github.com/primandproper/primitives-go/v2/tenancy"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 const serverName = "roster_grpc"
@@ -48,7 +54,35 @@ var (
 	// names. Archiving them would leave the slot producing lessons for a
 	// person who is not on the roster.
 	ErrHasStandingLessons = platformerrors.New("still has standing lessons")
+
+	// ErrNoHistory is ListHouseholdHistory on a deployment with no audit log
+	// to read.
+	ErrNoHistory = platformerrors.New("no audit log is configured")
 )
+
+// The history a request may ask for: 50 unless it says, never more than 100.
+const (
+	defaultHistoryLimit = 50
+	maxHistoryLimit     = 100
+)
+
+// History is the slice of audit.Reader ListHouseholdHistory reads.
+type History interface {
+	List(ctx context.Context, q database.SQLQueryExecutor, scope tenancy.Scope, query *audit.Query, filter *filtering.QueryFilter) (*filtering.QueryFilteredResult[audit.Entry], error)
+}
+
+// Option configures a Server.
+type Option func(*Server)
+
+// WithHistory attaches the audit reader ListHouseholdHistory needs. Without
+// one, the method answers Unavailable and nothing else changes.
+func WithHistory(reader History) Option {
+	return func(s *Server) {
+		if reader != nil {
+			s.history = reader
+		}
+	}
+}
 
 // Lessons is the slice of schedule.Store this server asks before archiving.
 type Lessons interface {
@@ -63,6 +97,7 @@ type Server struct {
 	lessons Lessons
 	zones   schedule.Zones
 	client  database.Client
+	history History
 	o11y    observability.Observer
 	now     func() time.Time
 }
@@ -70,7 +105,7 @@ type Server struct {
 var _ fijopb.RosterServiceServer = (*Server)(nil)
 
 // NewServer builds the server.
-func NewServer(store roster.Store, lessons Lessons, zones schedule.Zones, client database.Client, pillars *observability.Pillars) (*Server, error) {
+func NewServer(store roster.Store, lessons Lessons, zones schedule.Zones, client database.Client, pillars *observability.Pillars, opts ...Option) (*Server, error) {
 	switch {
 	case store == nil:
 		return nil, ErrNilStore
@@ -93,6 +128,12 @@ func NewServer(store roster.Store, lessons Lessons, zones schedule.Zones, client
 
 	if pillars != nil {
 		s.o11y = observability.NewObserver(serverName, pillars.Logger, pillars.TracerProvider)
+	}
+
+	for _, opt := range opts {
+		if opt != nil {
+			opt(s)
+		}
 	}
 
 	return s, nil
@@ -124,6 +165,7 @@ func Require(b *authzgrpc.RequirementsBuilder) *authzgrpc.RequirementsBuilder {
 		fijopb.RosterService_CreateAttendee_FullMethodName,
 		fijopb.RosterService_UpdateAttendee_FullMethodName,
 		fijopb.RosterService_ArchiveAttendee_FullMethodName,
+		fijopb.RosterService_ListHouseholdHistory_FullMethodName,
 	} {
 		b.Public(method)
 	}
@@ -598,6 +640,113 @@ func (s *Server) ArchiveAttendee(ctx context.Context, request *fijopb.ArchiveAtt
 	}
 
 	return &fijopb.HouseholdResponse{Household: householdToProto(written)}, nil
+}
+
+// ListHouseholdHistory implements fijopb.RosterServiceServer.
+//
+// The audit log is asked once for the household and once for each person
+// it has had, because an entry's household is in its metadata and the log
+// selects on resources, not metadata. A household has a handful of people,
+// so that is a handful of reads on indexed columns; the answers are merged
+// newest first and cut to the limit.
+func (s *Server) ListHouseholdHistory(ctx context.Context, request *fijopb.ListHouseholdHistoryRequest) (*fijopb.ListHouseholdHistoryResponse, error) {
+	ctx, op, end := s.begin(ctx)
+	defer end()
+
+	scope, err := s.caller(ctx, op, fijopb.RosterService_ListHouseholdHistory_FullMethodName)
+	if err != nil {
+		return nil, err
+	}
+
+	if s.history == nil {
+		return nil, grpcerrors.PrepareAndLogGRPCStatus(ErrNoHistory, op.Logger(), op.Span(), codes.Unavailable, "reading a client's history")
+	}
+
+	reader := s.client.Reader()
+
+	household, err := s.store.GetHousehold(ctx, reader, scope, request.GetHouseholdId())
+	if err != nil {
+		return nil, s.fail(err, op, "reading a client's history")
+	}
+
+	contacts, attendees, err := s.store.EveryoneOnHousehold(ctx, reader, scope, household.ID)
+	if err != nil {
+		return nil, s.fail(err, op, "reading a client's history")
+	}
+
+	type subject struct {
+		name string
+		kind fijopb.HistorySubject
+	}
+
+	// Keyed by resource type and ID: an adult student is a contact and an
+	// attendee with two identifiers, each with its own entries.
+	subjects := map[[2]string]subject{
+		{roster.ResourceHousehold, household.ID}: {kind: fijopb.HistorySubject_HISTORY_SUBJECT_HOUSEHOLD},
+	}
+
+	for _, contact := range contacts {
+		subjects[[2]string{roster.ResourceContact, contact.ID}] = subject{kind: fijopb.HistorySubject_HISTORY_SUBJECT_CONTACT, name: contact.Name}
+	}
+
+	for _, attendee := range attendees {
+		subjects[[2]string{roster.ResourceAttendee, attendee.ID}] = subject{kind: fijopb.HistorySubject_HISTORY_SUBJECT_ATTENDEE, name: attendee.Name}
+	}
+
+	limit := int(request.GetLimit())
+	if limit <= 0 {
+		limit = defaultHistoryLimit
+	}
+
+	limit = min(limit, maxHistoryLimit)
+
+	var entries []*audit.Entry
+
+	for key := range subjects {
+		found, listErr := s.history.List(ctx, reader, scope, &audit.Query{ResourceType: key[0], ResourceID: key[1]}, &filtering.QueryFilter{
+			MaxResponseSize: new(uint16(limit)),
+			SortBy:          filtering.SortDescending,
+		})
+		if listErr != nil {
+			return nil, s.fail(listErr, op, "reading a client's history")
+		}
+
+		entries = append(entries, found.Data...)
+	}
+
+	// Newest first. Entries one transaction wrote share a moment, and the
+	// chain's sequence keeps them in the order they were written.
+	slices.SortFunc(entries, func(a, b *audit.Entry) int {
+		return cmp.Or(b.RecordedAt.Compare(a.RecordedAt), cmp.Compare(b.Seq, a.Seq))
+	})
+
+	entries = entries[:min(len(entries), limit)]
+
+	out := make([]*fijopb.HouseholdHistoryEntry, 0, len(entries))
+
+	for _, entry := range entries {
+		about := subjects[[2]string{entry.ResourceType, entry.ResourceID}]
+
+		actor := entry.Actor.ID
+		if actor == audit.ActorUnattributed {
+			actor = ""
+		}
+
+		changed := slices.Sorted(maps.Keys(entry.Changes))
+
+		out = append(out, &fijopb.HouseholdHistoryEntry{
+			Id:            entry.ID,
+			OccurredAt:    timestamppb.New(entry.RecordedAt),
+			ActorUserId:   actor,
+			Subject:       about.kind,
+			SubjectId:     entry.ResourceID,
+			SubjectName:   about.name,
+			EventType:     string(entry.EventType),
+			ChangedFields: changed,
+		})
+	}
+
+	return &fijopb.ListHouseholdHistoryResponse{Entries: out}, nil
 }
 
 // createContact writes a contact and, for an adult who takes the lessons, the

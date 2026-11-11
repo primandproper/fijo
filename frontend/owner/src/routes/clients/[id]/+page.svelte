@@ -323,6 +323,27 @@
     <ReminderList reminders={data.reminders} />
   </section>
 
+  <section class="card">
+    <details>
+      <summary><h2>History</h2></summary>
+      {#if data.historyError}
+        <p class="muted">{data.historyError}</p>
+      {:else if data.history.length === 0}
+        <p class="muted">Nothing has been recorded for {household.name} yet.</p>
+      {:else}
+        <ul class="history">
+          {#each data.history as entry (entry.id)}
+            <li>
+              <strong>{entry.what}</strong>
+              <span class="muted">· {entry.by}, {entry.when}</span>
+            </li>
+          {/each}
+        </ul>
+        <p class="muted small">Names, emails, phones and notes are not kept in the history, only that they changed.</p>
+      {/if}
+    </details>
+  </section>
+
   <section class="card danger-zone">
     <h2>Archive this client</h2>
     <p class="muted">
@@ -473,5 +494,23 @@
     .buttons {
       justify-content: flex-start;
     }
+  }
+  details > summary {
+    cursor: pointer;
+    list-style-position: inside;
+  }
+  details > summary h2 {
+    display: inline;
+  }
+  .history {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-sm) 0 0;
+  }
+  .history li + li {
+    margin-top: var(--space-sm);
+  }
+  .small {
+    font-size: 0.85rem;
   }
 </style>

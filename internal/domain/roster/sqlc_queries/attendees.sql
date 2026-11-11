@@ -55,3 +55,11 @@ UPDATE roster_attendees SET
 WHERE roster_attendees.id = sqlc.arg(id)
 	AND roster_attendees.studio_id = sqlc.arg(studio_id)
 	AND roster_attendees.archived_at IS NULL;
+
+-- ListEveryAttendeeOnHousehold is ListEveryContactOnHousehold for attendees.
+-- name: ListEveryAttendeeOnHousehold :many
+SELECT *
+FROM roster_attendees
+WHERE roster_attendees.studio_id = sqlc.arg(studio_id)
+	AND roster_attendees.household_id = sqlc.arg(household_id)
+ORDER BY roster_attendees.created_at, roster_attendees.id;

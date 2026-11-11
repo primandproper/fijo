@@ -5,6 +5,7 @@ import { api } from '$lib/grpc/clients';
 import { messageOf } from '$lib/errors';
 import { languageOf, RELATIONSHIPS } from '$lib/roster';
 import { isReminderMinutes } from '$lib/reminders';
+import { shapeHistory, type ShapedHistory } from '$lib/server/history';
 import { shapeReminder } from '$lib/server/reminders';
 import { shapeHousehold } from '$lib/server/roster';
 import { byWeekTime, seriesOf, shapeSeries } from '$lib/server/series';
@@ -32,6 +33,16 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
     api.reminders.list(token, { householdId: params.id, limit: 20 }),
   ]);
 
+  // The history is the audit log's; a deployment without one still shows the client.
+  let history: ShapedHistory[] = [];
+  let historyError = '';
+  try {
+    const entries = await api.roster.listHistory(token, { householdId: params.id, limit: 30 });
+    history = entries.entries.map((e) => shapeHistory(e, ctx.zone, ctx.userId));
+  } catch (err) {
+    historyError = messageOf(err, 'History is unavailable.');
+  }
+
   const today = wallClock(new Date(), ctx.studioZone).date;
   const shaped = shapeHousehold(household);
   const mine = new Set(shaped.attendees.map((a) => a.id));
@@ -45,6 +56,8 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
     household: shaped,
     remindersOn: reminderSettings.remindersOn,
     reminders: reminders.reminders.map((r) => shapeReminder(r, ctx.studioZone)),
+    history,
+    historyError,
     offerings: offerings.offerings
       .filter((o) => !o.archived)
       .map((o) => ({ id: o.id, name: o.nameEn, durationMinutes: o.durationMinutes })),

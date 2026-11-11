@@ -380,6 +380,45 @@ func (s *SQLStore) AttendeesOfHousehold(ctx context.Context, q database.SQLQuery
 	return ids, nil
 }
 
+// EveryoneOnHousehold implements Store.
+func (s *SQLStore) EveryoneOnHousehold(ctx context.Context, q database.SQLQueryExecutor, scope tenancy.Scope, householdID string) (_ []*Contact, _ []*Attendee, err error) {
+	ctx, op, done := s.observe(ctx)
+	defer done(&err)
+
+	studio, err := readable(q, scope)
+	if err != nil {
+		return nil, nil, op.Error(err, "listing everyone on a household")
+	}
+
+	op.Set(keyStudio, studio).Set(keyHousehold, householdID)
+
+	if householdID == "" {
+		return nil, nil, op.Error(ErrEmptyID, "listing everyone on a household")
+	}
+
+	contactRows, err := s.querier.ListEveryContactOnHousehold(ctx, q, &generated.ListEveryContactOnHouseholdParams{StudioID: studio, HouseholdID: householdID})
+	if err != nil {
+		return nil, nil, op.Error(err, "listing everyone on a household")
+	}
+
+	attendeeRows, err := s.querier.ListEveryAttendeeOnHousehold(ctx, q, &generated.ListEveryAttendeeOnHouseholdParams{StudioID: studio, HouseholdID: householdID})
+	if err != nil {
+		return nil, nil, op.Error(err, "listing everyone on a household")
+	}
+
+	contacts := make([]*Contact, 0, len(contactRows))
+	for _, row := range contactRows {
+		contacts = append(contacts, contactFromRow(row))
+	}
+
+	attendees := make([]*Attendee, 0, len(attendeeRows))
+	for _, row := range attendeeRows {
+		attendees = append(attendees, attendeeFromRow(row))
+	}
+
+	return contacts, attendees, nil
+}
+
 // CreateContact implements Store.
 func (s *SQLStore) CreateContact(ctx context.Context, tx database.Tx, scope tenancy.Scope, contact *Contact) (_ *Contact, err error) {
 	ctx, op, done := s.observe(ctx)

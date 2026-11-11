@@ -352,6 +352,10 @@ type Store interface {
 	// a caller checks for standing lessons before archiving it.
 	AttendeesOfHousehold(ctx context.Context, q database.SQLQueryExecutor, scope tenancy.Scope, householdID string) ([]string, error)
 
+	// EveryoneOnHousehold is every contact and attendee the household has
+	// had, archived ones included: what reading its history back needs.
+	EveryoneOnHousehold(ctx context.Context, q database.SQLQueryExecutor, scope tenancy.Scope, householdID string) ([]*Contact, []*Attendee, error)
+
 	// CreateContact puts a contact on a live household.
 	CreateContact(ctx context.Context, tx database.Tx, scope tenancy.Scope, contact *Contact) (*Contact, error)
 

@@ -38,6 +38,7 @@ const (
 	RosterService_ArchiveContact_FullMethodName        = "/fijo.v1.RosterService/ArchiveContact"
 	RosterService_SetContactReminders_FullMethodName   = "/fijo.v1.RosterService/SetContactReminders"
 	RosterService_SetHouseholdReminders_FullMethodName = "/fijo.v1.RosterService/SetHouseholdReminders"
+	RosterService_ListHouseholdHistory_FullMethodName  = "/fijo.v1.RosterService/ListHouseholdHistory"
 	RosterService_CreateAttendee_FullMethodName        = "/fijo.v1.RosterService/CreateAttendee"
 	RosterService_UpdateAttendee_FullMethodName        = "/fijo.v1.RosterService/UpdateAttendee"
 	RosterService_ArchiveAttendee_FullMethodName       = "/fijo.v1.RosterService/ArchiveAttendee"
@@ -63,6 +64,9 @@ type RosterServiceClient interface {
 	SetContactReminders(ctx context.Context, in *SetContactRemindersRequest, opts ...grpc.CallOption) (*HouseholdResponse, error)
 	// How long before each lesson the household's two reminders go out.
 	SetHouseholdReminders(ctx context.Context, in *SetHouseholdRemindersRequest, opts ...grpc.CallOption) (*HouseholdResponse, error)
+	// What has changed on a client and the people on it, newest first,
+	// including people who have since been archived.
+	ListHouseholdHistory(ctx context.Context, in *ListHouseholdHistoryRequest, opts ...grpc.CallOption) (*ListHouseholdHistoryResponse, error)
 	CreateAttendee(ctx context.Context, in *CreateAttendeeRequest, opts ...grpc.CallOption) (*HouseholdResponse, error)
 	UpdateAttendee(ctx context.Context, in *UpdateAttendeeRequest, opts ...grpc.CallOption) (*HouseholdResponse, error)
 	ArchiveAttendee(ctx context.Context, in *ArchiveAttendeeRequest, opts ...grpc.CallOption) (*HouseholdResponse, error)
@@ -176,6 +180,16 @@ func (c *rosterServiceClient) SetHouseholdReminders(ctx context.Context, in *Set
 	return out, nil
 }
 
+func (c *rosterServiceClient) ListHouseholdHistory(ctx context.Context, in *ListHouseholdHistoryRequest, opts ...grpc.CallOption) (*ListHouseholdHistoryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListHouseholdHistoryResponse)
+	err := c.cc.Invoke(ctx, RosterService_ListHouseholdHistory_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *rosterServiceClient) CreateAttendee(ctx context.Context, in *CreateAttendeeRequest, opts ...grpc.CallOption) (*HouseholdResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(HouseholdResponse)
@@ -226,6 +240,9 @@ type RosterServiceServer interface {
 	SetContactReminders(context.Context, *SetContactRemindersRequest) (*HouseholdResponse, error)
 	// How long before each lesson the household's two reminders go out.
 	SetHouseholdReminders(context.Context, *SetHouseholdRemindersRequest) (*HouseholdResponse, error)
+	// What has changed on a client and the people on it, newest first,
+	// including people who have since been archived.
+	ListHouseholdHistory(context.Context, *ListHouseholdHistoryRequest) (*ListHouseholdHistoryResponse, error)
 	CreateAttendee(context.Context, *CreateAttendeeRequest) (*HouseholdResponse, error)
 	UpdateAttendee(context.Context, *UpdateAttendeeRequest) (*HouseholdResponse, error)
 	ArchiveAttendee(context.Context, *ArchiveAttendeeRequest) (*HouseholdResponse, error)
@@ -268,6 +285,9 @@ func (UnimplementedRosterServiceServer) SetContactReminders(context.Context, *Se
 }
 func (UnimplementedRosterServiceServer) SetHouseholdReminders(context.Context, *SetHouseholdRemindersRequest) (*HouseholdResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SetHouseholdReminders not implemented")
+}
+func (UnimplementedRosterServiceServer) ListHouseholdHistory(context.Context, *ListHouseholdHistoryRequest) (*ListHouseholdHistoryResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListHouseholdHistory not implemented")
 }
 func (UnimplementedRosterServiceServer) CreateAttendee(context.Context, *CreateAttendeeRequest) (*HouseholdResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateAttendee not implemented")
@@ -479,6 +499,24 @@ func _RosterService_SetHouseholdReminders_Handler(srv interface{}, ctx context.C
 	return interceptor(ctx, in, info, handler)
 }
 
+func _RosterService_ListHouseholdHistory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListHouseholdHistoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RosterServiceServer).ListHouseholdHistory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RosterService_ListHouseholdHistory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RosterServiceServer).ListHouseholdHistory(ctx, req.(*ListHouseholdHistoryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _RosterService_CreateAttendee_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CreateAttendeeRequest)
 	if err := dec(in); err != nil {
@@ -579,6 +617,10 @@ var RosterService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SetHouseholdReminders",
 			Handler:    _RosterService_SetHouseholdReminders_Handler,
+		},
+		{
+			MethodName: "ListHouseholdHistory",
+			Handler:    _RosterService_ListHouseholdHistory_Handler,
 		},
 		{
 			MethodName: "CreateAttendee",

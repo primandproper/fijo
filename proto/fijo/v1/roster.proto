@@ -10,6 +10,8 @@ syntax = "proto3";
 
 package fijo.v1;
 
+import "google/protobuf/timestamp.proto";
+
 option go_package = "github.com/primandproper/fijo/internal/grpc/fijopb;fijopb";
 
 service RosterService {
@@ -32,6 +34,10 @@ service RosterService {
   rpc SetContactReminders(SetContactRemindersRequest) returns (HouseholdResponse);
   // How long before each lesson the household's two reminders go out.
   rpc SetHouseholdReminders(SetHouseholdRemindersRequest) returns (HouseholdResponse);
+
+  // What has changed on a client and the people on it, newest first,
+  // including people who have since been archived.
+  rpc ListHouseholdHistory(ListHouseholdHistoryRequest) returns (ListHouseholdHistoryResponse);
 
   rpc CreateAttendee(CreateAttendeeRequest) returns (HouseholdResponse);
   rpc UpdateAttendee(UpdateAttendeeRequest) returns (HouseholdResponse);
@@ -144,3 +150,35 @@ message SetHouseholdRemindersRequest {
 message CreateAttendeeRequest { Attendee attendee = 1; }
 message UpdateAttendeeRequest { Attendee attendee = 1; }
 message ArchiveAttendeeRequest { string id = 1; }
+
+message ListHouseholdHistoryRequest {
+  string household_id = 1;
+  // At most this many, 50 when unset, never more than 100.
+  int32 limit = 2;
+}
+
+message ListHouseholdHistoryResponse { repeated HouseholdHistoryEntry entries = 1; }
+
+enum HistorySubject {
+  HISTORY_SUBJECT_UNSPECIFIED = 0;
+  HISTORY_SUBJECT_HOUSEHOLD = 1;
+  HISTORY_SUBJECT_CONTACT = 2;
+  HISTORY_SUBJECT_ATTENDEE = 3;
+}
+
+// HouseholdHistoryEntry is one change to a client or to somebody on it.
+message HouseholdHistoryEntry {
+  string id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  // Who made it; empty when nobody was signed in.
+  string actor_user_id = 3;
+  HistorySubject subject = 4;
+  string subject_id = 5;
+  // The person's name as the roster has it now; empty for the household.
+  string subject_name = 6;
+  // created, updated or archived.
+  string event_type = 7;
+  // The fields an update changed, sorted. Their values are not sent: a
+  // name, email, phone or note is kept only as a digest.
+  repeated string changed_fields = 8;
+}

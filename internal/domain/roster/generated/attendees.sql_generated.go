@@ -198,6 +198,53 @@ func (q *Queries) ListAttendeesForHouseholds(ctx context.Context, db DBTX, arg *
 	return items, nil
 }
 
+const listEveryAttendeeOnHousehold = `-- name: ListEveryAttendeeOnHousehold :many
+SELECT id, studio_id, household_id, name, language, contact_id, created_at, last_updated_at, archived_at
+FROM roster_attendees
+WHERE roster_attendees.studio_id = $1
+	AND roster_attendees.household_id = $2
+ORDER BY roster_attendees.created_at, roster_attendees.id
+`
+
+type ListEveryAttendeeOnHouseholdParams struct {
+	StudioID    string
+	HouseholdID string
+}
+
+// ListEveryAttendeeOnHousehold is ListEveryContactOnHousehold for attendees.
+func (q *Queries) ListEveryAttendeeOnHousehold(ctx context.Context, db DBTX, arg *ListEveryAttendeeOnHouseholdParams) ([]*RosterAttendees, error) {
+	rows, err := db.QueryContext(ctx, listEveryAttendeeOnHousehold, arg.StudioID, arg.HouseholdID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []*RosterAttendees{}
+	for rows.Next() {
+		var i RosterAttendees
+		if err := rows.Scan(
+			&i.ID,
+			&i.StudioID,
+			&i.HouseholdID,
+			&i.Name,
+			&i.Language,
+			&i.ContactID,
+			&i.CreatedAt,
+			&i.LastUpdatedAt,
+			&i.ArchivedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, &i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const updateAttendee = `-- name: UpdateAttendee :one
 UPDATE roster_attendees SET
 	name = $1,

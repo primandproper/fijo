@@ -185,6 +185,60 @@ func (q *Queries) ListContactsForHouseholds(ctx context.Context, db DBTX, arg *L
 	return items, nil
 }
 
+const listEveryContactOnHousehold = `-- name: ListEveryContactOnHousehold :many
+SELECT id, studio_id, household_id, name, phone, language, relationship, opted_out, verified_at, created_at, last_updated_at, archived_at, email, reminders_off
+FROM roster_contacts
+WHERE roster_contacts.studio_id = $1
+	AND roster_contacts.household_id = $2
+ORDER BY roster_contacts.created_at, roster_contacts.id
+`
+
+type ListEveryContactOnHouseholdParams struct {
+	StudioID    string
+	HouseholdID string
+}
+
+// ListEveryContactOnHousehold is every contact the household has had,
+// archived ones included, which is what reading its history back needs: an
+// entry about somebody who has since left is still the household's.
+func (q *Queries) ListEveryContactOnHousehold(ctx context.Context, db DBTX, arg *ListEveryContactOnHouseholdParams) ([]*RosterContacts, error) {
+	rows, err := db.QueryContext(ctx, listEveryContactOnHousehold, arg.StudioID, arg.HouseholdID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []*RosterContacts{}
+	for rows.Next() {
+		var i RosterContacts
+		if err := rows.Scan(
+			&i.ID,
+			&i.StudioID,
+			&i.HouseholdID,
+			&i.Name,
+			&i.Phone,
+			&i.Language,
+			&i.Relationship,
+			&i.OptedOut,
+			&i.VerifiedAt,
+			&i.CreatedAt,
+			&i.LastUpdatedAt,
+			&i.ArchivedAt,
+			&i.Email,
+			&i.RemindersOff,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, &i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const setContactReminders = `-- name: SetContactReminders :one
 UPDATE roster_contacts SET
 	reminders_off = $1,
