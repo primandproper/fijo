@@ -47,9 +47,6 @@ have to be right on the day he turns off Acuity's booking and reminders.
   (`importing.run`), and nothing reads them back yet. A client's history
   shows what an import added to them as the owner's own doing, because it
   was.
-- **Offerings and series are not audited.** Creating or editing them goes
-  straight to the store, by hand or by import; only the grid's commands, the
-  roster and an import's one-offs and runs record anything.
 - **Attendees on a single occurrence.** The store has
   `SetOccurrenceAttendees`; there is no RPC or UI.
 - **Reassigning staff in the UI.** `ReassignOccurrence` exists; the owner app

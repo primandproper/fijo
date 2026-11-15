@@ -38,6 +38,7 @@ type SQLStore struct {
 	o11y        observability.Observer
 	instruments *metrics.OperationSet
 	querier     generated.Querier
+	hooks       Hooks
 
 	// newID mints an identifier for a row whose caller did not name one. It is
 	// a seam so a test can have the identifiers it expects.
@@ -84,6 +85,7 @@ func NewSQLStore(opts ...Option) (*SQLStore, error) {
 		o11y:        observability.NewObserver(storeName, nil, nil),
 		instruments: instruments,
 		querier:     generated.New(),
+		hooks:       NoopHooks{},
 		newID:       identifiers.New,
 	}
 
@@ -207,6 +209,11 @@ func (s *SQLStore) SetSettings(ctx context.Context, tx database.Tx, scope tenanc
 		return nil, op.Error(platformerrors.Wrapf(platformerrors.ErrUnrecognizedInputValue, "horizon of %d weeks is outside one to fifty-two", settings.HorizonWeeks), "writing studio settings")
 	}
 
+	before, err := s.GetSettings(ctx, tx, scope)
+	if err != nil {
+		return nil, op.Error(err, "writing studio settings")
+	}
+
 	row, err := s.querier.UpsertStudioSettings(ctx, tx, &generated.UpsertStudioSettingsParams{
 		StudioID:            studio,
 		NoticeWindowMinutes: int32(settings.NoticeWindow / time.Minute),
@@ -216,7 +223,13 @@ func (s *SQLStore) SetSettings(ctx context.Context, tx database.Tx, scope tenanc
 		return nil, op.Error(err, "writing studio settings")
 	}
 
-	return settingsFromRow(row), nil
+	written := settingsFromRow(row)
+
+	if err = s.hooks.AfterSetSettings(ctx, tx, scope, before, written); err != nil {
+		return nil, op.Error(err, "writing studio settings")
+	}
+
+	return written, nil
 }
 
 // CreateOffering implements Store.
@@ -265,7 +278,13 @@ func (s *SQLStore) CreateOffering(ctx context.Context, tx database.Tx, scope ten
 
 	op.Set(keyOffering, row.ID)
 
-	return offeringFromRow(row), nil
+	created := offeringFromRow(row)
+
+	if err = s.hooks.AfterCreateOffering(ctx, tx, scope, created); err != nil {
+		return nil, op.Error(err, "creating an offering")
+	}
+
+	return created, nil
 }
 
 // GetOffering implements Store.
@@ -346,6 +365,11 @@ func (s *SQLStore) UpdateOffering(ctx context.Context, tx database.Tx, scope ten
 		return nil, op.Error(err, "updating an offering")
 	}
 
+	before, err := s.querier.GetOffering(ctx, tx, &generated.GetOfferingParams{ID: staged.ID, StudioID: studio})
+	if err != nil {
+		return nil, op.Error(notFound(err), "updating an offering")
+	}
+
 	row, err := s.querier.UpdateOffering(ctx, tx, &generated.UpdateOfferingParams{
 		NameEn:           staged.NameEN,
 		NameEs:           staged.NameES,
@@ -361,7 +385,13 @@ func (s *SQLStore) UpdateOffering(ctx context.Context, tx database.Tx, scope ten
 		return nil, op.Error(notFound(err), "updating an offering")
 	}
 
-	return offeringFromRow(row), nil
+	updated := offeringFromRow(row)
+
+	if err = s.hooks.AfterUpdateOffering(ctx, tx, scope, offeringFromRow(before), updated); err != nil {
+		return nil, op.Error(err, "updating an offering")
+	}
+
+	return updated, nil
 }
 
 // ArchiveOffering implements Store.
@@ -387,6 +417,10 @@ func (s *SQLStore) ArchiveOffering(ctx context.Context, tx database.Tx, scope te
 
 	if affected == 0 {
 		return op.Error(ErrNotFound, "archiving an offering")
+	}
+
+	if err = s.hooks.AfterArchiveOffering(ctx, tx, scope, id); err != nil {
+		return op.Error(err, "archiving an offering")
 	}
 
 	return nil
@@ -444,6 +478,10 @@ func (s *SQLStore) CreateSeries(ctx context.Context, tx database.Tx, scope tenan
 	built := seriesFromRow(row)
 	built.Staff = dedupe(staged.Staff)
 	built.Attendees = dedupe(staged.Attendees)
+
+	if err = s.hooks.AfterCreateSeries(ctx, tx, scope, built); err != nil {
+		return nil, op.Error(err, "creating a series")
+	}
 
 	return built, nil
 }
@@ -560,6 +598,11 @@ func (s *SQLStore) UpdateSeries(ctx context.Context, tx database.Tx, scope tenan
 		return nil, op.Error(err, "updating a series")
 	}
 
+	before, err := s.GetSeries(ctx, tx, scope, staged.ID)
+	if err != nil {
+		return nil, op.Error(err, "updating a series")
+	}
+
 	row, err := s.querier.UpdateSeries(ctx, tx, &generated.UpdateSeriesParams{
 		OfferingID:    staged.OfferingID,
 		Weekday:       int16(staged.Weekday),
@@ -582,6 +625,10 @@ func (s *SQLStore) UpdateSeries(ctx context.Context, tx database.Tx, scope tenan
 	built := seriesFromRow(row)
 	built.Staff = dedupe(staged.Staff)
 	built.Attendees = dedupe(staged.Attendees)
+
+	if err = s.hooks.AfterUpdateSeries(ctx, tx, scope, before, built); err != nil {
+		return nil, op.Error(err, "updating a series")
+	}
 
 	return built, nil
 }
@@ -645,6 +692,10 @@ func (s *SQLStore) ArchiveSeries(ctx context.Context, tx database.Tx, scope tena
 
 	if affected == 0 {
 		return op.Error(ErrNotFound, "archiving a series")
+	}
+
+	if err = s.hooks.AfterArchiveSeries(ctx, tx, scope, id); err != nil {
+		return op.Error(err, "archiving a series")
 	}
 
 	return nil
@@ -1241,6 +1292,10 @@ func (s *SQLStore) ArchiveClosure(ctx context.Context, tx database.Tx, scope ten
 
 	if affected == 0 {
 		return op.Error(ErrNotFound, "reopening the studio")
+	}
+
+	if err = s.hooks.AfterArchiveClosure(ctx, tx, scope, id); err != nil {
+		return op.Error(err, "reopening the studio")
 	}
 
 	return nil

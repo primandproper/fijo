@@ -71,7 +71,9 @@ holds, so what authorizes it is the database credential. They register through t
   `generated/` querier, a Postgres implementation, a mock. `owners` is the smallest (user
   preferences); `schedule` is phase 1's grid — offerings, series, occurrences, closures, the
   civil `Date`/`ClockTime` types, the `Materializer` that turns rules into rows, and `Commands`,
-  the audited acts that write rows and their audit entry on one transaction. `roster` is the
+  the audited acts that write rows and their audit entry on one transaction. The writes that set up
+  a studio's arrangements (settings, offerings, series, reopening) are not commands; the store calls
+  `Hooks` on them, and `RecordingHooks` (wired in `serve`) records each with who made it. `roster` is the
   studio's clients — households, contacts (an email, a phone in E.164, or both; each unique per
   studio) and attendees — and every series names at least one attendee; its store calls `Hooks` on every write,
   and `RecordingHooks` (wired in `serve`) records each to the audit log with personal fields hashed. `messaging` is the

@@ -452,13 +452,7 @@ func registerDomains(i do.Injector) {
 			return nil, err
 		}
 
-		hooks, err := roster.NewRecordingHooks(recorder, func(ctx context.Context) string {
-			if caller, ok := principal.FromContext(ctx); ok {
-				return caller.UserID()
-			}
-
-			return ""
-		})
+		hooks, err := roster.NewRecordingHooks(recorder, signedIn)
 		if err != nil {
 			return nil, err
 		}
@@ -472,7 +466,20 @@ func registerDomains(i do.Injector) {
 			return nil, err
 		}
 
-		return schedule.NewSQLStore(schedule.WithPillars(pillars))
+		// The studio's settings, offerings and standing slots record who set
+		// them up the same way; the grid's acts record themselves through
+		// Commands.
+		recorder, err := do.Invoke[audit.Recorder](i)
+		if err != nil {
+			return nil, err
+		}
+
+		hooks, err := schedule.NewRecordingHooks(recorder, signedIn)
+		if err != nil {
+			return nil, err
+		}
+
+		return schedule.NewSQLStore(schedule.WithPillars(pillars), schedule.WithHooks(hooks))
 	})
 
 	// The command layer puts the rows and the audit entry on one transaction,
@@ -737,4 +744,14 @@ func registerReminderServer(i do.Injector, cfg *config.Config) {
 
 		return remindersgrpc.NewServer(store, reminders, client, pillars)
 	})
+}
+
+// signedIn is who a store's hooks name as making a write: the user on the
+// request, or nobody.
+func signedIn(ctx context.Context) string {
+	if caller, ok := principal.FromContext(ctx); ok {
+		return caller.UserID()
+	}
+
+	return ""
 }

@@ -88,4 +88,5 @@ export const COMMAND_LABELS: Record<string, string> = {
   reassign_occurrence: 'Reassigned',
   end_series: 'Series ended',
   close_studio: 'Studio closed',
+  reopen_studio: 'Studio reopened',
 };

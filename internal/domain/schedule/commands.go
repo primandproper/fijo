@@ -39,17 +39,18 @@ const (
 
 // The command names, which are what an owner reads in the history.
 const (
-	CommandCancel      = "cancel_occurrence"
-	CommandComplete    = "complete_occurrence"
-	CommandNoShow      = "no_show_occurrence"
-	CommandRevert      = "revert_occurrence"
-	CommandMove        = "move_occurrence"
-	CommandMakeUp      = "schedule_make_up"
-	CommandBook        = "book_occurrence"
-	CommandImport      = "import_occurrence"
-	CommandReassign    = "reassign_occurrence"
-	CommandEndSeries   = "end_series"
-	CommandCloseStudio = "close_studio"
+	CommandCancel       = "cancel_occurrence"
+	CommandComplete     = "complete_occurrence"
+	CommandNoShow       = "no_show_occurrence"
+	CommandRevert       = "revert_occurrence"
+	CommandMove         = "move_occurrence"
+	CommandMakeUp       = "schedule_make_up"
+	CommandBook         = "book_occurrence"
+	CommandImport       = "import_occurrence"
+	CommandReassign     = "reassign_occurrence"
+	CommandEndSeries    = "end_series"
+	CommandCloseStudio  = "close_studio"
+	CommandReopenStudio = "reopen_studio"
 )
 
 // ErrNilRecorder is a Commands built over no audit recorder. It is refused
