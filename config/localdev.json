@@ -21,37 +21,27 @@
 			"password": "fijo",
 			"database": "fijo",
 			"hostname": "localhost",
-			"port": 5432,
-			"disableSSL": true
+			"sslMode": "disable",
+			"port": 5432
 		},
 		"writeConnection": {
 			"username": "fijo",
 			"password": "fijo",
 			"database": "fijo",
 			"hostname": "localhost",
-			"port": 5432,
-			"disableSSL": true
+			"sslMode": "disable",
+			"port": 5432
 		},
-		"pingWaitPeriod": 1000000000,
-		"maxPingAttempts": 50,
-		"connMaxLifetime": 1800000000000,
-		"maxIdleConns": 5,
-		"maxOpenConns": 7,
 		"runMigrations": true
 	},
 	"email": {
-		"provider": "noop",
-		"circuitBreakerConfig": {
-			"name": "UNKNOWN",
-			"circuitBreakerErrorPercentage": 100,
-			"circuitBreakerMinimumOccurrenceThreshold": 20
-		}
+		"provider": "noop"
 	},
 	"grpcServer": {
 		"port": 50051
 	},
 	"httpClient": {
-		"timeout": 15000000000,
+		"timeout": "15s",
 		"maxIdleConns": 16,
 		"maxIdleConnsPerHost": 8,
 		"enableTracing": true
@@ -64,10 +54,10 @@
 		"provider": "jwt",
 		"issuer": "fijo",
 		"audience": "fijo",
-		"base64EncodedSigningKey": "Zmlqby1sb2NhbGRldi1zaWduaW5nLWtleS0wMDAwMDA="
+		"currentKeyID": "k1"
 	},
 	"webAuthn": {
-		"sweepInterval": 300000000000,
+		"sweepInterval": "5m0s",
 		"provider": "database",
 		"relyingParty": {
 			"rpID": "localhost",
@@ -75,24 +65,35 @@
 			"rpOrigins": [
 				"http://localhost:5173"
 			],
-			"ceremonyTimeout": 300000000000
+			"ceremonyTimeout": "5m0s"
+		},
+		"cache": {
+			"expiry": "1h0m0s",
+			"janitorInterval": "5m0s",
+			"evictionPolicy": "least_recently_used",
+			"circuitBreakerConfig": {
+				"name": "UNKNOWN",
+				"circuitBreakerErrorPercentage": 50,
+				"circuitBreakerMinimumOccurrenceThreshold": 20,
+				"circuitBreakerOpenDuration": "10s"
+			}
 		}
 	},
 	"name": "fijo",
 	"observability": {
-		"profiling": {
-			"serviceName": "fijo"
+		"tracing": {
+			"service_name": "fijo"
 		},
 		"logging": {
 			"serviceName": "fijo",
 			"level": "debug",
 			"provider": "slog"
 		},
-		"metrics": {
+		"profiling": {
 			"serviceName": "fijo"
 		},
-		"tracing": {
-			"service_name": "fijo"
+		"metrics": {
+			"serviceName": "fijo"
 		}
 	},
 	"shutdownTimeout": 30000000000,
@@ -109,6 +110,9 @@
 		"accessTokenTTL": 900000000000,
 		"refreshTokenTTL": 2592000000000000,
 		"credentialSweepInterval": 600000000000
+	},
+	"keys": {
+		"tokenSigningKey": "Zmlqby1sb2NhbGRldi1zaWduaW5nLWtleS0wMDAwMDA="
 	},
 	"schedule": {
 		"materializeInterval": 60000000000,

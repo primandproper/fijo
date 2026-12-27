@@ -56,12 +56,12 @@ import (
 	sessionsmigrations "github.com/primandproper/platform-go/v15/sessions/database/migrations"
 	"github.com/primandproper/platform-go/v15/timers"
 	timersmigrations "github.com/primandproper/platform-go/v15/timers/migrations"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/ddl"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/migrate"
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/ddl"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/migrate"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
 )
 
 //go:embed migration_files/*.sql

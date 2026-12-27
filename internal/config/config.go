@@ -41,14 +41,14 @@ import (
 	"strings"
 
 	"github.com/primandproper/platform-go/v15/service"
-	primitivesconfig "github.com/primandproper/primitives-go/v2/config"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	loggingcfg "github.com/primandproper/primitives-go/v2/observability/logging/config"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	profilingnoop "github.com/primandproper/primitives-go/v2/observability/profiling/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	loggingcfg "github.com/primandproper/primitives-go/v3/observability/logging/config"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	profilingnoop "github.com/primandproper/primitives-go/v3/observability/profiling/noop"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
@@ -92,15 +92,9 @@ type configurations interface {
 // caarlos0/env reads through an anonymous embedded struct and still composes
 // the nested envPrefix tags, and encoding/json promotes the fields on its own.
 type Config struct {
+	Keys KeysConfig `json:"keys"`
 	service.Config
-
-	// Auth is Fijo's own sign-in configuration: the session record behind every
-	// access token, token lifetimes, the password-reset link and the address
-	// reset mail comes from.
-	Auth AuthConfig `envPrefix:"AUTH_" json:"auth"`
-
-	// Schedule is the grid's: how often the materializer runs, and how far
-	// ahead a studio that has set nothing is written.
+	Auth     AuthConfig     `envPrefix:"AUTH_"     json:"auth"`
 	Schedule ScheduleConfig `envPrefix:"SCHEDULE_" json:"schedule"`
 }
 

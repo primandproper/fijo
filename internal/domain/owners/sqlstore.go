@@ -7,11 +7,12 @@ import (
 
 	"github.com/primandproper/fijo/internal/domain/owners/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 const storeName = "owners_store"
@@ -171,7 +172,7 @@ func rowToPreferences(row *generated.UserPreferences) *Preferences {
 
 	return &Preferences{
 		CreatedAt:     row.CreatedAt,
-		LastUpdatedAt: database.TimePointerFromNullTime(row.LastUpdatedAt),
+		LastUpdatedAt: nullable.TimePointerFromNullTime(row.LastUpdatedAt),
 		UserID:        row.UserID,
 		TimeZone:      row.TimeZone,
 		// FromOwner rather than Of, because the column stores the owner and the

@@ -18,7 +18,7 @@ import (
 
 	"github.com/primandproper/fijo/internal/config"
 
-	primitivesconfig "github.com/primandproper/primitives-go/v2/config"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 )
 
 func main() {
@@ -35,7 +35,9 @@ func main() {
 		},
 	}
 
-	if err := primitivesconfig.RenderJSONFiles(context.Background(), envs); err != nil {
+	// localdev's credentials open nothing outside a laptop, and production's are
+	// placeholders the environment replaces, so both are written out.
+	if err := primitivesconfig.RenderJSONFiles(context.Background(), envs, primitivesconfig.WithSecretsRevealed()); err != nil {
 		log.Fatalf("rendering configs: %v", err)
 	}
 

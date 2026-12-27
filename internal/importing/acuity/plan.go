@@ -32,7 +32,7 @@ import (
 	"github.com/primandproper/fijo/internal/domain/schedule"
 	"github.com/primandproper/fijo/internal/importing"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // The file names a plan's columns are reported under.

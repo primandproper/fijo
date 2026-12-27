@@ -6,7 +6,8 @@ import (
 	"time"
 
 	sessionscfg "github.com/primandproper/platform-go/v15/sessions/config"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
@@ -76,7 +77,7 @@ func (cfg *SessionsConfig) Platform() *sessionscfg.Config {
 		Provider:        sessionscfg.ProviderDatabase,
 		IdleTimeout:     cfg.IdleTimeout,
 		TouchInterval:   cfg.TouchInterval,
-		SweepInterval:   cfg.SweepInterval,
+		SweepInterval:   (*primitivesconfig.Duration)(cfg.SweepInterval),
 		AbsoluteTimeout: cfg.AbsoluteTimeout,
 	}
 

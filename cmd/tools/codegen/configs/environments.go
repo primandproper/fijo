@@ -12,17 +12,18 @@ import (
 	"github.com/primandproper/platform-go/v15/rbac"
 	rbaccfg "github.com/primandproper/platform-go/v15/rbac/config"
 	"github.com/primandproper/platform-go/v15/service"
-	tokenscfg "github.com/primandproper/primitives-go/v2/authentication/tokens/config"
-	"github.com/primandproper/primitives-go/v2/authentication/webauthn"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	emailcfg "github.com/primandproper/primitives-go/v2/email/config"
-	"github.com/primandproper/primitives-go/v2/email/resend"
-	"github.com/primandproper/primitives-go/v2/httpclient"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	loggingcfg "github.com/primandproper/primitives-go/v2/observability/logging/config"
-	grpcserver "github.com/primandproper/primitives-go/v2/server/grpc"
+	tokenscfg "github.com/primandproper/primitives-go/v3/authentication/tokens/config"
+	"github.com/primandproper/primitives-go/v3/authentication/webauthn"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	emailcfg "github.com/primandproper/primitives-go/v3/email/config"
+	"github.com/primandproper/primitives-go/v3/email/resend"
+	"github.com/primandproper/primitives-go/v3/httpclient"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	loggingcfg "github.com/primandproper/primitives-go/v3/observability/logging/config"
+	grpcserver "github.com/primandproper/primitives-go/v3/server/grpc"
 )
 
 // Each builder returns a fully-formed *config.Config for one environment. The
@@ -80,25 +81,29 @@ const localDevSigningKey = "fijo-localdev-signing-key-000000"
 // rendered file validates; FIJO_TOKENS_SIGNING_KEY replaces it at deploy.
 const productionSigningKeyMarker = "REPLACE_AT_DEPLOY_signing_key_00"
 
+// currentKeyID names the one key the token keyset holds. Rotating means a
+// second key and a new name here.
+const currentKeyID = "k1"
+
 func base64Key(raw string) string {
 	return base64.URLEncoding.EncodeToString([]byte(raw))
 }
 
-func connection(host string, port uint16, name, user, password string, disableSSL bool) databasecfg.ConnectionDetails {
-	return databasecfg.ConnectionDetails{
-		Host:       host,
-		Port:       port,
-		Database:   name,
-		Username:   user,
-		Password:   password,
-		DisableSSL: disableSSL,
+func connection(host string, port uint16, name, user string, password primitivesconfig.Secret, sslMode string) *databasecfg.ConnectionDetails {
+	return &databasecfg.ConnectionDetails{
+		Host:     host,
+		Port:     port,
+		Database: name,
+		Username: user,
+		Password: password,
+		SSLMode:  sslMode,
 	}
 }
 
 // platform is what both environments share: every subsystem present, the
 // dialect Postgres, the table prefixes left at their defaults because Fijo has
 // the database to itself.
-func platform(name string, level logging.Level, db databasecfg.ConnectionDetails, runMigrations bool, rp *webauthn.Config, key string, email *emailcfg.Config) service.Config {
+func platform(name string, level logging.Level, db *databasecfg.ConnectionDetails, runMigrations bool, rp *webauthn.Config, email *emailcfg.Config) service.Config {
 	return service.Config{
 		Name: name,
 		Observability: observability.Config{
@@ -110,8 +115,8 @@ func platform(name string, level logging.Level, db databasecfg.ConnectionDetails
 		},
 		Database: &databasecfg.Config{
 			Provider:        databasecfg.ProviderPostgres,
-			ReadConnection:  db,
-			WriteConnection: db,
+			ReadConnection:  *db,
+			WriteConnection: *db,
 			RunMigrations:   runMigrations,
 		},
 		// Spelled out rather than left at its defaults: a block holding nothing
@@ -127,10 +132,10 @@ func platform(name string, level logging.Level, db databasecfg.ConnectionDetails
 		},
 		Audit: &auditcfg.Config{Dialect: dialect.Postgres},
 		Tokens: &tokenscfg.Config{
-			Provider:                tokenscfg.ProviderJWT,
-			Issuer:                  tokenIssuer,
-			Audience:                tokenIssuer,
-			Base64EncodedSigningKey: key,
+			Provider:     tokenscfg.ProviderJWT,
+			Issuer:       tokenIssuer,
+			Audience:     tokenIssuer,
+			CurrentKeyID: currentKeyID,
 		},
 		WebAuthn: &webauthnsessionscfg.Config{
 			Provider:     webauthnsessionscfg.ProviderDatabase,
@@ -141,7 +146,7 @@ func platform(name string, level logging.Level, db databasecfg.ConnectionDetails
 		// The mailer sends through this client. Every field is set explicitly
 		// because a block holding nothing but defaults is released as
 		// unconfigured, and an unconfigured client is a mailer with no transport.
-		HTTPClient: &httpclient.Config{Timeout: httpClientTimeout, MaxIdleConns: 16, MaxIdleConnsPerHost: 8, EnableTracing: true},
+		HTTPClient: &httpclient.Config{Timeout: primitivesconfig.Duration(httpClientTimeout), MaxIdleConns: 16, MaxIdleConnsPerHost: 8, EnableTracing: true},
 	}
 }
 
@@ -153,17 +158,17 @@ func buildLocalDevConfig() *config.Config {
 		Config: platform(
 			config.DefaultServiceName,
 			logging.DebugLevel,
-			connection(localDatabaseHost, localDatabasePort, localDatabaseName, localDatabaseUser, localDatabasePass, true),
+			connection(localDatabaseHost, localDatabasePort, localDatabaseName, localDatabaseUser, localDatabasePass, databasecfg.SSLModeDisable),
 			true,
 			&webauthn.Config{
 				RPID:            "localhost",
 				RPDisplayName:   brand + " (local)",
 				RPOrigins:       []string{localFrontendOrigin},
-				CeremonyTimeout: passkeyCeremonyTimeout,
+				CeremonyTimeout: primitivesconfig.Duration(passkeyCeremonyTimeout),
 			},
-			base64Key(localDevSigningKey),
 			&emailcfg.Config{Provider: emailcfg.ProviderNoop},
 		),
+		Keys: config.KeysConfig{TokenSigningKey: primitivesconfig.Secret(base64Key(localDevSigningKey))},
 		Auth: config.AuthConfig{
 			PasswordReset: config.PasswordResetConfig{
 				LinkBaseURL: localFrontendOrigin + config.DefaultPasswordResetRoute,
@@ -191,20 +196,20 @@ func buildProductionConfig() *config.Config {
 		Config: platform(
 			config.DefaultServiceName,
 			logging.InfoLevel,
-			connection("postgres.fijo.internal", localDatabasePort, localDatabaseName, localDatabaseUser, replaceAtDeploy, false),
+			connection("postgres.fijo.internal", localDatabasePort, localDatabaseName, localDatabaseUser, replaceAtDeploy, databasecfg.SSLModeVerifyFull),
 			false,
 			&webauthn.Config{
 				RPID:            productionRPID,
 				RPDisplayName:   brand,
 				RPOrigins:       []string{productionFrontendOrigin},
-				CeremonyTimeout: passkeyCeremonyTimeout,
+				CeremonyTimeout: primitivesconfig.Duration(passkeyCeremonyTimeout),
 			},
-			base64Key(productionSigningKeyMarker),
 			&emailcfg.Config{
 				Provider: emailcfg.ProviderResend,
 				Resend:   &resend.Config{APIToken: replaceAtDeploy},
 			},
 		),
+		Keys: config.KeysConfig{TokenSigningKey: primitivesconfig.Secret(base64Key(productionSigningKeyMarker))},
 		Auth: config.AuthConfig{
 			PasswordReset: config.PasswordResetConfig{
 				LinkBaseURL: productionFrontendOrigin + config.DefaultPasswordResetRoute,

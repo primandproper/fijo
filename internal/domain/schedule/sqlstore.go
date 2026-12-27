@@ -8,12 +8,13 @@ import (
 
 	"github.com/primandproper/fijo/internal/domain/schedule/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 const storeName = "schedule_store"
@@ -1584,7 +1585,7 @@ func settingsFromRow(row *generated.ScheduleStudioSettings) *Settings {
 
 	return &Settings{
 		CreatedAt:     row.CreatedAt,
-		LastUpdatedAt: database.TimePointerFromNullTime(row.LastUpdatedAt),
+		LastUpdatedAt: nullable.TimePointerFromNullTime(row.LastUpdatedAt),
 		StudioID:      row.StudioID,
 		NoticeWindow:  time.Duration(row.NoticeWindowMinutes) * time.Minute,
 		HorizonWeeks:  int(row.HorizonWeeks),
@@ -1598,8 +1599,8 @@ func offeringFromRow(row *generated.ScheduleOfferings) *Offering {
 
 	offering := &Offering{
 		CreatedAt:     row.CreatedAt,
-		LastUpdatedAt: database.TimePointerFromNullTime(row.LastUpdatedAt),
-		ArchivedAt:    database.TimePointerFromNullTime(row.ArchivedAt),
+		LastUpdatedAt: nullable.TimePointerFromNullTime(row.LastUpdatedAt),
+		ArchivedAt:    nullable.TimePointerFromNullTime(row.ArchivedAt),
 		ID:            row.ID,
 		StudioID:      row.StudioID,
 		NameEN:        row.NameEn,
@@ -1628,8 +1629,8 @@ func seriesFromRow(row *generated.ScheduleSeries) *Series {
 
 	series := &Series{
 		CreatedAt:     row.CreatedAt,
-		LastUpdatedAt: database.TimePointerFromNullTime(row.LastUpdatedAt),
-		ArchivedAt:    database.TimePointerFromNullTime(row.ArchivedAt),
+		LastUpdatedAt: nullable.TimePointerFromNullTime(row.LastUpdatedAt),
+		ArchivedAt:    nullable.TimePointerFromNullTime(row.ArchivedAt),
 		ID:            row.ID,
 		StudioID:      row.StudioID,
 		OfferingID:    row.OfferingID,
@@ -1660,8 +1661,8 @@ func occurrenceFromRow(row *generated.ScheduleOccurrences) *Occurrence {
 
 	occurrence := &Occurrence{
 		CreatedAt:     row.CreatedAt,
-		LastUpdatedAt: database.TimePointerFromNullTime(row.LastUpdatedAt),
-		ArchivedAt:    database.TimePointerFromNullTime(row.ArchivedAt),
+		LastUpdatedAt: nullable.TimePointerFromNullTime(row.LastUpdatedAt),
+		ArchivedAt:    nullable.TimePointerFromNullTime(row.ArchivedAt),
 		StartsAt:      row.StartsAt,
 		EndsAt:        row.EndsAt,
 		ID:            row.ID,
@@ -1695,7 +1696,7 @@ func closureFromRow(row *generated.ScheduleClosures) *Closure {
 
 	return &Closure{
 		CreatedAt:  row.CreatedAt,
-		ArchivedAt: database.TimePointerFromNullTime(row.ArchivedAt),
+		ArchivedAt: nullable.TimePointerFromNullTime(row.ArchivedAt),
 		ID:         row.ID,
 		StudioID:   row.StudioID,
 		Reason:     row.Reason,

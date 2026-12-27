@@ -8,9 +8,9 @@ import (
 	"github.com/primandproper/fijo/internal/grpc/fijopb"
 
 	"github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
 )

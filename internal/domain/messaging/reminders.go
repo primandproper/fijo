@@ -8,12 +8,12 @@ import (
 	"github.com/primandproper/fijo/internal/domain/roster"
 
 	"github.com/primandproper/platform-go/v15/metering"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/email"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/email"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 const remindersName = "reminders"
@@ -284,7 +284,7 @@ func (r *Reminders) Deliver(ctx context.Context, id string) (err error) {
 			return nameErr
 		}
 
-		sendErr = r.emailer.SendEmail(ctx, &email.OutboundEmailMessage{
+		_, sendErr = r.emailer.SendEmail(ctx, &email.OutboundEmailMessage{
 			ToAddress:      d.ToAddress,
 			ToName:         d.ToName,
 			FromAddress:    r.from,
@@ -409,7 +409,7 @@ func (r *Reminders) SendTest(ctx context.Context, scope tenancy.Scope, language 
 		subject = "[Prueba] " + rendered.Subject
 	}
 
-	if err = r.emailer.SendEmail(ctx, &email.OutboundEmailMessage{
+	if _, err = r.emailer.SendEmail(ctx, &email.OutboundEmailMessage{
 		ToAddress:      settings.ReplyTo,
 		FromAddress:    r.from,
 		FromName:       name,

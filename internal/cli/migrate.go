@@ -6,9 +6,9 @@ import (
 
 	"github.com/primandproper/fijo/internal/database/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/postgres"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/postgres"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 
 	"github.com/spf13/cobra"
 )

@@ -16,9 +16,9 @@ import (
 	"github.com/primandproper/fijo/internal/config"
 
 	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	"github.com/primandproper/primitives-go/v2/email"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
+	"github.com/primandproper/primitives-go/v3/email"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
 )
 
 const serviceName = "reset_mailer"
@@ -90,7 +90,7 @@ func (m *Mailer) SendPasswordReset(ctx context.Context, mail *passwordreset.Mail
 		name = mail.User.Username
 	}
 
-	if err = m.emailer.SendEmail(ctx, &email.OutboundEmailMessage{
+	if _, err = m.emailer.SendEmail(ctx, &email.OutboundEmailMessage{
 		ToAddress:   mail.User.EmailAddress,
 		ToName:      name,
 		FromAddress: m.from.FromAddress,

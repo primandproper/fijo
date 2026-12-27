@@ -12,7 +12,7 @@ import (
 
 	"github.com/primandproper/fijo/internal/domain/schedule"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // ErrUnreadable is a file the importer cannot use at all: not CSV, no rows, or

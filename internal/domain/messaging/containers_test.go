@@ -22,11 +22,11 @@ import (
 	"github.com/primandproper/platform-go/v15/audit"
 	"github.com/primandproper/platform-go/v15/metering"
 	"github.com/primandproper/platform-go/v15/timers"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/email"
-	"github.com/primandproper/primitives-go/v2/tenancy"
-	"github.com/primandproper/primitives-go/v2/testutils/containers/pgtest"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/email"
+	"github.com/primandproper/primitives-go/v3/tenancy"
+	"github.com/primandproper/primitives-go/v3/testutils/containers/pgtest"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -39,17 +39,17 @@ type mailbox struct {
 	mu     sync.Mutex
 }
 
-func (m *mailbox) SendEmail(_ context.Context, msg *email.OutboundEmailMessage) error {
+func (m *mailbox) SendEmail(_ context.Context, msg *email.OutboundEmailMessage) (*email.Receipt, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
 	if m.refuse != nil {
-		return m.refuse
+		return nil, m.refuse
 	}
 
 	m.sent = append(m.sent, msg)
 
-	return nil
+	return &email.Receipt{}, nil
 }
 
 func (m *mailbox) count() int {

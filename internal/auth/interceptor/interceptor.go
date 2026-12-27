@@ -25,15 +25,15 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/signin"
 	"github.com/primandproper/platform-go/v15/identity"
 	"github.com/primandproper/platform-go/v15/sessions"
-	"github.com/primandproper/primitives-go/v2/authentication/tokens"
-	"github.com/primandproper/primitives-go/v2/authorization"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authentication/tokens"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -69,7 +69,7 @@ type Directory interface {
 
 // Authenticator resolves tokens.
 type Authenticator struct {
-	issuer      tokens.Issuer
+	verifier    tokens.Verifier
 	sessions    sessions.Store[session.Data]
 	directory   Directory
 	client      database.Client
@@ -115,7 +115,7 @@ func WithPillars(p *observability.Pillars) Option {
 
 // New builds an Authenticator over the four things it reads.
 func New(
-	issuer tokens.Issuer,
+	verifier tokens.Verifier,
 	store sessions.Store[session.Data],
 	directory Directory,
 	client database.Client,
@@ -123,7 +123,7 @@ func New(
 	opts ...Option,
 ) (*Authenticator, error) {
 	switch {
-	case issuer == nil:
+	case verifier == nil:
 		return nil, ErrNilTokenIssuer
 	case store == nil:
 		return nil, ErrNilSessionStore
@@ -148,7 +148,7 @@ func New(
 	}
 
 	return &Authenticator{
-		issuer:      issuer,
+		verifier:    verifier,
 		sessions:    store,
 		directory:   directory,
 		client:      client,
@@ -174,7 +174,7 @@ func (a *Authenticator) Resolve(ctx context.Context, token string) (caller *prin
 		}
 	}()
 
-	claims, err := a.issuer.ParseToken(ctx, token)
+	claims, err := a.verifier.ParseToken(ctx, token)
 	if err != nil {
 		return nil, op.Error(platformerrors.Wrap(ErrTokenRejected, err.Error()), "parsing bearer token")
 	}

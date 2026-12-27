@@ -20,7 +20,7 @@ import (
 	auditgrpc "github.com/primandproper/platform-go/v15/audit/grpc"
 	identitygrpc "github.com/primandproper/platform-go/v15/identity/grpc"
 	"github.com/primandproper/platform-go/v15/rbac"
-	"github.com/primandproper/primitives-go/v2/authorization"
+	"github.com/primandproper/primitives-go/v3/authorization"
 )
 
 // The role names. They are what identity_membership_roles and
