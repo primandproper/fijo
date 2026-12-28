@@ -144,6 +144,27 @@ func TestLoadFromFile(t *testing.T) {
 		test.Eq(t, DefaultServiceName, cfg.Observability.Logging.ServiceName)
 	})
 
+	t.Run("a setting nothing reads is refused", func(t *testing.T) {
+		t.Setenv(EnvVarPrefix+"OBSERVABILITY_LOGING_LEVEL", "error")
+
+		path := filepath.Join(t.TempDir(), "config.json")
+		must.NoError(t, os.WriteFile(path, []byte(`{"observabilty":{}}`), 0o600))
+
+		_, err := LoadFromFile(t.Context(), path)
+		must.Error(t, err)
+		test.ErrorContains(t, err, `"observabilty"`)
+		test.ErrorContains(t, err, EnvVarPrefix+"OBSERVABILITY_LOGING_LEVEL")
+	})
+
+	t.Run("the root command's own variables are not settings", func(t *testing.T) {
+		t.Setenv(EnvVarPrefix+"CONFIG_FILEPATH", "config.json")
+		t.Setenv(EnvVarPrefix+"LOG_LEVEL", "debug")
+		t.Setenv(EnvVarPrefix+"SERVICE_NAME", "custom")
+
+		_, err := Load(t.Context(), Options{})
+		must.NoError(t, err)
+	})
+
 	t.Run("a missing file is an error", func(t *testing.T) {
 		_, err := LoadFromFile(context.Background(), filepath.Join(t.TempDir(), "does-not-exist.json"))
 		must.Error(t, err)
