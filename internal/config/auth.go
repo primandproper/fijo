@@ -75,10 +75,10 @@ type SessionsConfig struct {
 func (cfg *SessionsConfig) Platform() *sessionscfg.Config {
 	out := &sessionscfg.Config{
 		Provider:        sessionscfg.ProviderDatabase,
-		IdleTimeout:     cfg.IdleTimeout,
-		TouchInterval:   cfg.TouchInterval,
+		IdleTimeout:     (*primitivesconfig.Duration)(cfg.IdleTimeout),
+		TouchInterval:   (*primitivesconfig.Duration)(cfg.TouchInterval),
 		SweepInterval:   (*primitivesconfig.Duration)(cfg.SweepInterval),
-		AbsoluteTimeout: cfg.AbsoluteTimeout,
+		AbsoluteTimeout: primitivesconfig.Duration(cfg.AbsoluteTimeout),
 	}
 
 	out.EnsureDefaults()

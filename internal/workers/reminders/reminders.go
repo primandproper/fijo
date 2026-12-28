@@ -21,6 +21,7 @@ import (
 	"github.com/primandproper/platform-go/v15/metering"
 	"github.com/primandproper/platform-go/v15/service"
 	"github.com/primandproper/platform-go/v15/timers"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/email"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
@@ -186,7 +187,7 @@ func Runners(ctx context.Context, i do.Injector, pillars *observability.Pillars)
 	}
 
 	worker, err := timers.NewWorker(ctx,
-		&timers.WorkerConfig{Poll: TimerPoll, RetryDelay: TimerRetry},
+		&timers.WorkerConfig{Poll: primitivesconfig.Duration(TimerPoll), RetryDelay: primitivesconfig.Duration(TimerRetry)},
 		set,
 		func(ctx context.Context, due timers.Due[string]) error {
 			return r.Deliver(ctx, due.Key)

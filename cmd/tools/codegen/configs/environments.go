@@ -123,8 +123,8 @@ func platform(name string, level logging.Level, db *databasecfg.ConnectionDetail
 		// but the library's defaults is released as unconfigured, and a process
 		// with no identity block has no directory.
 		Identity: &identitycfg.Config{
-			InvitationTTL:    invitationTTL,
-			MaxInvitationTTL: maxInvitationTTL,
+			InvitationTTL:    primitivesconfig.Duration(invitationTTL),
+			MaxInvitationTTL: primitivesconfig.Duration(maxInvitationTTL),
 		},
 		Authorization: &rbaccfg.Config{
 			Provider: rbaccfg.ProviderDatabase,

@@ -110,12 +110,12 @@ func TestLoadFromFile(t *testing.T) {
 		// is the field platform-go v15.3.2's notes name: it always loaded as
 		// 30s.
 		path := filepath.Join(t.TempDir(), "config.json")
-		must.NoError(t, os.WriteFile(path, []byte(`{"shutdownTimeout":5000000000}`), 0o600))
+		must.NoError(t, os.WriteFile(path, []byte(`{"shutdownTimeout":"5s"}`), 0o600))
 
 		cfg, err := LoadFromFile(context.Background(), path)
 		must.NoError(t, err)
 
-		test.Eq(t, 5*time.Second, cfg.ShutdownTimeout)
+		test.Eq(t, 5*time.Second, cfg.ShutdownTimeout.Duration())
 	})
 
 	t.Run("an invalid file fails validation", func(t *testing.T) {

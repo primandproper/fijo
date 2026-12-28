@@ -1,9 +1,12 @@
 {
+	"keys": {
+		"tokenSigningKey": "UkVQTEFDRV9BVF9ERVBMT1lfc2lnbmluZ19rZXlfMDA="
+	},
 	"audit": {
 		"dialect": "postgres",
 		"retention": {
 			"basis": "audit entries are kept for the configured retention window; past it they are evidence nobody is obliged to hold, in a table that grows forever if nothing removes them",
-			"retention": 220752000000000000,
+			"retention": "61320h0m0s",
 			"batchSize": 1000,
 			"scopePageSize": 100
 		}
@@ -49,8 +52,8 @@
 		"enableTracing": true
 	},
 	"identity": {
-		"invitationTTL": 604800000000000,
-		"maxInvitationTTL": 2592000000000000
+		"invitationTTL": "168h0m0s",
+		"maxInvitationTTL": "720h0m0s"
 	},
 	"tokens": {
 		"provider": "jwt",
@@ -98,7 +101,7 @@
 			"serviceName": "fijo"
 		}
 	},
-	"shutdownTimeout": 30000000000,
+	"shutdownTimeout": "30s",
 	"auth": {
 		"sessions": {},
 		"mail": {
@@ -112,9 +115,6 @@
 		"accessTokenTTL": 900000000000,
 		"refreshTokenTTL": 2592000000000000,
 		"credentialSweepInterval": 600000000000
-	},
-	"keys": {
-		"tokenSigningKey": "UkVQTEFDRV9BVF9ERVBMT1lfc2lnbmluZ19rZXlfMDA="
 	},
 	"schedule": {
 		"materializeInterval": 900000000000,
