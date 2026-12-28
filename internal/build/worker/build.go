@@ -24,6 +24,7 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
 	"github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens"
 	"github.com/primandproper/platform-go/v15/service"
+	"github.com/primandproper/primitives-go/v3/authentication/tokens"
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/observability"
@@ -64,6 +65,12 @@ func BuildInjector(ctx context.Context, cfg *config.Config) (*do.RootScope, erro
 		}
 
 		return migrations.NewMigrator(pillars.Logger)
+	})
+
+	// The tokens block is in the config the worker shares with `serve`, and the
+	// platform builds an issuer for it whether or not anything here mints.
+	do.Provide(i, func(_ do.Injector) (tokens.Keyset, error) {
+		return cfg.TokenKeyset()
 	})
 
 	service.Register(i, &platform)
