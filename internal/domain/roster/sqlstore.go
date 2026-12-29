@@ -9,12 +9,13 @@ import (
 
 	"github.com/primandproper/fijo/internal/domain/roster/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/jackc/pgx/v5/pgconn"
 )
@@ -959,8 +960,8 @@ func (s *SQLStore) withPeople(ctx context.Context, q database.SQLQueryExecutor, 
 func householdFromRow(row *generated.RosterHouseholds) *Household {
 	return &Household{
 		CreatedAt:      row.CreatedAt,
-		LastUpdatedAt:  database.TimePointerFromNullTime(row.LastUpdatedAt),
-		ArchivedAt:     database.TimePointerFromNullTime(row.ArchivedAt),
+		LastUpdatedAt:  nullable.TimePointerFromNullTime(row.LastUpdatedAt),
+		ArchivedAt:     nullable.TimePointerFromNullTime(row.ArchivedAt),
 		ID:             row.ID,
 		StudioID:       row.StudioID,
 		Name:           row.Name,
@@ -976,9 +977,9 @@ func householdFromRow(row *generated.RosterHouseholds) *Household {
 func contactFromRow(row *generated.RosterContacts) *Contact {
 	return &Contact{
 		CreatedAt:     row.CreatedAt,
-		LastUpdatedAt: database.TimePointerFromNullTime(row.LastUpdatedAt),
-		ArchivedAt:    database.TimePointerFromNullTime(row.ArchivedAt),
-		VerifiedAt:    database.TimePointerFromNullTime(row.VerifiedAt),
+		LastUpdatedAt: nullable.TimePointerFromNullTime(row.LastUpdatedAt),
+		ArchivedAt:    nullable.TimePointerFromNullTime(row.ArchivedAt),
+		VerifiedAt:    nullable.TimePointerFromNullTime(row.VerifiedAt),
 		ID:            row.ID,
 		StudioID:      row.StudioID,
 		HouseholdID:   row.HouseholdID,
@@ -995,8 +996,8 @@ func contactFromRow(row *generated.RosterContacts) *Contact {
 func attendeeFromRow(row *generated.RosterAttendees) *Attendee {
 	return &Attendee{
 		CreatedAt:     row.CreatedAt,
-		LastUpdatedAt: database.TimePointerFromNullTime(row.LastUpdatedAt),
-		ArchivedAt:    database.TimePointerFromNullTime(row.ArchivedAt),
+		LastUpdatedAt: nullable.TimePointerFromNullTime(row.LastUpdatedAt),
+		ArchivedAt:    nullable.TimePointerFromNullTime(row.ArchivedAt),
 		ID:            row.ID,
 		StudioID:      row.StudioID,
 		HouseholdID:   row.HouseholdID,

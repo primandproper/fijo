@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	loggingcfg "github.com/primandproper/primitives-go/v2/observability/logging/config"
-	tracingcfg "github.com/primandproper/primitives-go/v2/observability/tracing/config"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	loggingcfg "github.com/primandproper/primitives-go/v3/observability/logging/config"
+	tracingcfg "github.com/primandproper/primitives-go/v3/observability/tracing/config"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -110,12 +110,12 @@ func TestLoadFromFile(t *testing.T) {
 		// is the field platform-go v15.3.2's notes name: it always loaded as
 		// 30s.
 		path := filepath.Join(t.TempDir(), "config.json")
-		must.NoError(t, os.WriteFile(path, []byte(`{"shutdownTimeout":5000000000}`), 0o600))
+		must.NoError(t, os.WriteFile(path, []byte(`{"shutdownTimeout":"5s"}`), 0o600))
 
 		cfg, err := LoadFromFile(context.Background(), path)
 		must.NoError(t, err)
 
-		test.Eq(t, 5*time.Second, cfg.ShutdownTimeout)
+		test.Eq(t, 5*time.Second, cfg.ShutdownTimeout.Duration())
 	})
 
 	t.Run("an invalid file fails validation", func(t *testing.T) {
@@ -142,6 +142,27 @@ func TestLoadFromFile(t *testing.T) {
 		must.NoError(t, err)
 		test.Eq(t, DefaultServiceName, cfg.Name)
 		test.Eq(t, DefaultServiceName, cfg.Observability.Logging.ServiceName)
+	})
+
+	t.Run("a setting nothing reads is refused", func(t *testing.T) {
+		t.Setenv(EnvVarPrefix+"OBSERVABILITY_LOGING_LEVEL", "error")
+
+		path := filepath.Join(t.TempDir(), "config.json")
+		must.NoError(t, os.WriteFile(path, []byte(`{"observabilty":{}}`), 0o600))
+
+		_, err := LoadFromFile(t.Context(), path)
+		must.Error(t, err)
+		test.ErrorContains(t, err, `"observabilty"`)
+		test.ErrorContains(t, err, EnvVarPrefix+"OBSERVABILITY_LOGING_LEVEL")
+	})
+
+	t.Run("the root command's own variables are not settings", func(t *testing.T) {
+		t.Setenv(EnvVarPrefix+"CONFIG_FILEPATH", "config.json")
+		t.Setenv(EnvVarPrefix+"LOG_LEVEL", "debug")
+		t.Setenv(EnvVarPrefix+"SERVICE_NAME", "custom")
+
+		_, err := Load(t.Context(), Options{})
+		must.NoError(t, err)
 	})
 
 	t.Run("a missing file is an error", func(t *testing.T) {

@@ -21,12 +21,12 @@ import (
 	"github.com/primandproper/fijo/internal/bootstrap"
 	"github.com/primandproper/fijo/internal/domain/roster"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/primitives-go/v2/authentication/argon2"
-	"github.com/primandproper/primitives-go/v2/authentication/tokens"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/primitives-go/v3/authentication/argon2"
+	"github.com/primandproper/primitives-go/v3/authentication/tokens"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test/must"
 )
@@ -42,7 +42,10 @@ func New(tb testing.TB, client database.Client) *bootstrap.Seeder {
 	directory, err := identity.NewService(client, store)
 	must.NoError(tb, err)
 
-	registrar, err := signin.NewService(client, store, argon2.NewArgon2Authenticator(), tokens.NewNoopTokenIssuer(), []string{roles.Owner},
+	hasher, err := argon2.NewAuthenticator(&argon2.Config{})
+	must.NoError(tb, err)
+
+	registrar, err := signin.NewService(client, store, hasher, tokens.NewNoopTokenIssuer(), []string{roles.Owner},
 		signin.WithRegistrar(directory),
 	)
 	must.NoError(tb, err)

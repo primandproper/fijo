@@ -20,12 +20,12 @@ import (
 	"github.com/primandproper/fijo/internal/importing"
 	"github.com/primandproper/fijo/internal/importing/acuity"
 
-	authzgrpc "github.com/primandproper/primitives-go/v2/authorization/grpc"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"

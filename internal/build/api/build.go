@@ -39,26 +39,26 @@ import (
 	"github.com/primandproper/fijo/internal/studios"
 	"github.com/primandproper/fijo/internal/workers/materialize"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/platform-go/v15/authentication/passkeys"
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens"
-	"github.com/primandproper/platform-go/v15/identity"
-	identitycfg "github.com/primandproper/platform-go/v15/identity/config"
-	"github.com/primandproper/platform-go/v15/service"
-	"github.com/primandproper/platform-go/v15/sessions"
-	sessionscfg "github.com/primandproper/platform-go/v15/sessions/config"
-	"github.com/primandproper/primitives-go/v2/authentication"
-	"github.com/primandproper/primitives-go/v2/authentication/argon2"
-	"github.com/primandproper/primitives-go/v2/authentication/tokens"
-	"github.com/primandproper/primitives-go/v2/authentication/webauthn"
-	"github.com/primandproper/primitives-go/v2/authorization"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/email"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
-	grpcserver "github.com/primandproper/primitives-go/v2/server/grpc"
+	"github.com/primandproper/platform-go/v16/audit"
+	"github.com/primandproper/platform-go/v16/authentication/passkeys"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/authentication/signin/refreshtokens"
+	"github.com/primandproper/platform-go/v16/identity"
+	identitycfg "github.com/primandproper/platform-go/v16/identity/config"
+	"github.com/primandproper/platform-go/v16/service"
+	"github.com/primandproper/platform-go/v16/sessions"
+	sessionscfg "github.com/primandproper/platform-go/v16/sessions/config"
+	"github.com/primandproper/primitives-go/v3/authentication"
+	"github.com/primandproper/primitives-go/v3/authentication/argon2"
+	"github.com/primandproper/primitives-go/v3/authentication/tokens"
+	"github.com/primandproper/primitives-go/v3/authentication/webauthn"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/email"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	grpcserver "github.com/primandproper/primitives-go/v3/server/grpc"
 
 	"github.com/samber/do/v2"
 	"google.golang.org/grpc"
@@ -82,6 +82,10 @@ func BuildInjector(ctx context.Context, cfg *config.Config) (*do.RootScope, erro
 	// The migrator the database client runs on boot when RunMigrations is set.
 	// Registered before the platform so the client's provider finds it.
 	registerMigrator(i)
+
+	do.Provide(i, func(_ do.Injector) (tokens.Keyset, error) {
+		return cfg.TokenKeyset()
+	})
 
 	service.Register(i, &cfg.Config)
 
@@ -200,7 +204,7 @@ func registerAuth(i do.Injector, cfg *config.Config) {
 	})
 
 	do.Provide(i, func(_ do.Injector) (authentication.Authenticator, error) {
-		return argon2.NewArgon2Authenticator(), nil
+		return argon2.NewAuthenticator(&argon2.Config{})
 	})
 
 	do.Provide(i, func(i do.Injector) (*refreshtokens.SQLStore, error) {
@@ -394,7 +398,7 @@ func registerAuth(i do.Injector, cfg *config.Config) {
 			return nil, err
 		}
 
-		issuer, err := do.Invoke[tokens.Issuer](i)
+		verifier, err := do.Invoke[tokens.IssuerVerifier](i)
 		if err != nil {
 			return nil, err
 		}
@@ -419,7 +423,7 @@ func registerAuth(i do.Injector, cfg *config.Config) {
 			return nil, err
 		}
 
-		return interceptor.New(issuer, store, directory, client, policy, interceptor.WithPillars(pillars))
+		return interceptor.New(verifier, store, directory, client, policy, interceptor.WithPillars(pillars))
 	})
 }
 

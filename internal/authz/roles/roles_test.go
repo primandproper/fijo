@@ -3,10 +3,10 @@ package roles
 import (
 	"testing"
 
-	auditgrpc "github.com/primandproper/platform-go/v15/audit/grpc"
-	identitygrpc "github.com/primandproper/platform-go/v15/identity/grpc"
-	"github.com/primandproper/primitives-go/v2/authorization"
-	"github.com/primandproper/primitives-go/v2/authorization/static"
+	auditgrpc "github.com/primandproper/platform-go/v16/audit/grpc"
+	identitygrpc "github.com/primandproper/platform-go/v16/identity/grpc"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	"github.com/primandproper/primitives-go/v3/authorization/static"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

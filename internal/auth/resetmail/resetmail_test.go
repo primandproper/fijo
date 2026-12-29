@@ -7,10 +7,10 @@ import (
 
 	"github.com/primandproper/fijo/internal/config"
 
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	"github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/primitives-go/v2/email"
-	emailmock "github.com/primandproper/primitives-go/v2/email/mock"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	"github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/primitives-go/v3/email"
+	emailmock "github.com/primandproper/primitives-go/v3/email/mock"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -28,10 +28,10 @@ func TestMailer(t *testing.T) {
 		var sent *email.OutboundEmailMessage
 
 		emailer := &emailmock.EmailerMock{
-			SendEmailFunc: func(_ context.Context, details *email.OutboundEmailMessage) error {
+			SendEmailFunc: func(_ context.Context, details *email.OutboundEmailMessage) (*email.Receipt, error) {
 				sent = details
 
-				return nil
+				return &email.Receipt{}, nil
 			},
 		}
 

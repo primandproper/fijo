@@ -18,13 +18,14 @@ import (
 	"github.com/primandproper/fijo/internal/studios"
 	"github.com/primandproper/fijo/internal/workers/sweep"
 
-	"github.com/primandproper/platform-go/v15/metering"
-	"github.com/primandproper/platform-go/v15/service"
-	"github.com/primandproper/platform-go/v15/timers"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/email"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
+	"github.com/primandproper/platform-go/v16/metering"
+	"github.com/primandproper/platform-go/v16/service"
+	"github.com/primandproper/platform-go/v16/timers"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/email"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
 
 	"github.com/samber/do/v2"
 )
@@ -186,7 +187,7 @@ func Runners(ctx context.Context, i do.Injector, pillars *observability.Pillars)
 	}
 
 	worker, err := timers.NewWorker(ctx,
-		&timers.WorkerConfig{Poll: TimerPoll, RetryDelay: TimerRetry},
+		&timers.WorkerConfig{Poll: primitivesconfig.Duration(TimerPoll), RetryDelay: primitivesconfig.Duration(TimerRetry)},
 		set,
 		func(ctx context.Context, due timers.Due[string]) error {
 			return r.Deliver(ctx, due.Key)

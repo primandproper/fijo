@@ -1,9 +1,12 @@
 {
+	"keys": {
+		"tokenSigningKey": "UkVQTEFDRV9BVF9ERVBMT1lfc2lnbmluZ19rZXlfMDA="
+	},
 	"audit": {
 		"dialect": "postgres",
 		"retention": {
 			"basis": "audit entries are kept for the configured retention window; past it they are evidence nobody is obliged to hold, in a table that grows forever if nothing removes them",
-			"retention": 220752000000000000,
+			"retention": "61320h0m0s",
 			"batchSize": 1000,
 			"scopePageSize": 100
 		}
@@ -21,6 +24,7 @@
 			"password": "REPLACE_AT_DEPLOY",
 			"database": "fijo",
 			"hostname": "postgres.fijo.internal",
+			"sslMode": "verify-full",
 			"port": 5432
 		},
 		"writeConnection": {
@@ -28,46 +32,37 @@
 			"password": "REPLACE_AT_DEPLOY",
 			"database": "fijo",
 			"hostname": "postgres.fijo.internal",
+			"sslMode": "verify-full",
 			"port": 5432
-		},
-		"pingWaitPeriod": 1000000000,
-		"maxPingAttempts": 50,
-		"connMaxLifetime": 1800000000000,
-		"maxIdleConns": 5,
-		"maxOpenConns": 7
+		}
 	},
 	"email": {
 		"resend": {
 			"apiToken": "REPLACE_AT_DEPLOY"
 		},
-		"provider": "resend",
-		"circuitBreakerConfig": {
-			"name": "UNKNOWN",
-			"circuitBreakerErrorPercentage": 100,
-			"circuitBreakerMinimumOccurrenceThreshold": 20
-		}
+		"provider": "resend"
 	},
 	"grpcServer": {
 		"port": 50051
 	},
 	"httpClient": {
-		"timeout": 15000000000,
+		"timeout": "15s",
 		"maxIdleConns": 16,
 		"maxIdleConnsPerHost": 8,
 		"enableTracing": true
 	},
 	"identity": {
-		"invitationTTL": 604800000000000,
-		"maxInvitationTTL": 2592000000000000
+		"invitationTTL": "168h0m0s",
+		"maxInvitationTTL": "720h0m0s"
 	},
 	"tokens": {
 		"provider": "jwt",
 		"issuer": "fijo",
 		"audience": "fijo",
-		"base64EncodedSigningKey": "UkVQTEFDRV9BVF9ERVBMT1lfc2lnbmluZ19rZXlfMDA="
+		"currentKeyID": "k1"
 	},
 	"webAuthn": {
-		"sweepInterval": 300000000000,
+		"sweepInterval": "5m0s",
 		"provider": "database",
 		"relyingParty": {
 			"rpID": "app.fijo.example",
@@ -75,27 +70,38 @@
 			"rpOrigins": [
 				"https://app.fijo.example"
 			],
-			"ceremonyTimeout": 300000000000
+			"ceremonyTimeout": "5m0s"
+		},
+		"cache": {
+			"expiry": "1h0m0s",
+			"janitorInterval": "5m0s",
+			"evictionPolicy": "least_recently_used",
+			"circuitBreakerConfig": {
+				"name": "UNKNOWN",
+				"circuitBreakerErrorPercentage": 50,
+				"circuitBreakerMinimumOccurrenceThreshold": 20,
+				"circuitBreakerOpenDuration": "10s"
+			}
 		}
 	},
 	"name": "fijo",
 	"observability": {
-		"profiling": {
-			"serviceName": "fijo"
+		"tracing": {
+			"service_name": "fijo"
 		},
 		"logging": {
 			"serviceName": "fijo",
 			"level": "info",
 			"provider": "slog"
 		},
-		"metrics": {
+		"profiling": {
 			"serviceName": "fijo"
 		},
-		"tracing": {
-			"service_name": "fijo"
+		"metrics": {
+			"serviceName": "fijo"
 		}
 	},
-	"shutdownTimeout": 30000000000,
+	"shutdownTimeout": "30s",
 	"auth": {
 		"sessions": {},
 		"mail": {

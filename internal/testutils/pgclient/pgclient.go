@@ -10,10 +10,10 @@ import (
 
 	"github.com/primandproper/fijo/internal/database/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	"github.com/primandproper/primitives-go/v2/database/postgres"
-	"github.com/primandproper/primitives-go/v2/testutils/containers/pgtest"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	"github.com/primandproper/primitives-go/v3/database/postgres"
+	"github.com/primandproper/primitives-go/v3/testutils/containers/pgtest"
 
 	"github.com/shoenig/test/must"
 )
@@ -30,7 +30,6 @@ func Open(tb testing.TB, ctx context.Context, pg *pgtest.Instance) *postgres.Cli
 	cfg := &databasecfg.Config{Provider: databasecfg.ProviderPostgres}
 	must.NoError(tb, cfg.ReadConnection.LoadFromURL(pg.ConnectionString))
 	must.NoError(tb, cfg.WriteConnection.LoadFromURL(pg.ConnectionString))
-	cfg.EnsureDefaults()
 
 	client, err := postgres.NewDatabaseClient(ctx, cfg)
 	must.NoError(tb, err)

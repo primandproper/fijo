@@ -8,18 +8,18 @@ import (
 	"github.com/primandproper/fijo/internal/auth/principal"
 	"github.com/primandproper/fijo/internal/auth/session"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/identity"
-	identitymock "github.com/primandproper/platform-go/v15/identity/mock"
-	"github.com/primandproper/platform-go/v15/sessions"
-	sessionsmock "github.com/primandproper/platform-go/v15/sessions/mock"
-	"github.com/primandproper/primitives-go/v2/authentication/tokens"
-	tokensmock "github.com/primandproper/primitives-go/v2/authentication/tokens/mock"
-	"github.com/primandproper/primitives-go/v2/authorization"
-	authorizationmock "github.com/primandproper/primitives-go/v2/authorization/mock"
-	"github.com/primandproper/primitives-go/v2/database"
-	databasemock "github.com/primandproper/primitives-go/v2/database/mock"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/identity"
+	identitymock "github.com/primandproper/platform-go/v16/identity/mock"
+	"github.com/primandproper/platform-go/v16/sessions"
+	sessionsmock "github.com/primandproper/platform-go/v16/sessions/mock"
+	"github.com/primandproper/primitives-go/v3/authentication/tokens"
+	tokensmock "github.com/primandproper/primitives-go/v3/authentication/tokens/mock"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	authorizationmock "github.com/primandproper/primitives-go/v3/authorization/mock"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasemock "github.com/primandproper/primitives-go/v3/database/mock"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -59,7 +59,7 @@ func claims(values map[string]string) tokens.Claims {
 }
 
 type fixture struct {
-	issuer    *tokensmock.IssuerMock
+	issuer    *tokensmock.VerifierMock
 	sessions  *sessionsmock.StoreMock[session.Data]
 	directory *identitymock.StoreMock
 	policy    *authorizationmock.PolicyResolverMock
@@ -69,7 +69,7 @@ func newFixture(t *testing.T) (*Authenticator, *fixture) {
 	t.Helper()
 
 	f := &fixture{
-		issuer: &tokensmock.IssuerMock{
+		issuer: &tokensmock.VerifierMock{
 			ParseTokenFunc: func(_ context.Context, token string) (tokens.Claims, error) {
 				if token != goodToken {
 					return nil, tokens.ErrTokenExpired

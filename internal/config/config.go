@@ -40,15 +40,15 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/primandproper/platform-go/v15/service"
-	primitivesconfig "github.com/primandproper/primitives-go/v2/config"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	loggingcfg "github.com/primandproper/primitives-go/v2/observability/logging/config"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	profilingnoop "github.com/primandproper/primitives-go/v2/observability/profiling/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	"github.com/primandproper/platform-go/v16/service"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	loggingcfg "github.com/primandproper/primitives-go/v3/observability/logging/config"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	profilingnoop "github.com/primandproper/primitives-go/v3/observability/profiling/noop"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
@@ -92,15 +92,9 @@ type configurations interface {
 // caarlos0/env reads through an anonymous embedded struct and still composes
 // the nested envPrefix tags, and encoding/json promotes the fields on its own.
 type Config struct {
+	Keys KeysConfig `json:"keys"`
 	service.Config
-
-	// Auth is Fijo's own sign-in configuration: the session record behind every
-	// access token, token lifetimes, the password-reset link and the address
-	// reset mail comes from.
-	Auth AuthConfig `envPrefix:"AUTH_" json:"auth"`
-
-	// Schedule is the grid's: how often the materializer runs, and how far
-	// ahead a studio that has set nothing is written.
+	Auth     AuthConfig     `envPrefix:"AUTH_"     json:"auth"`
 	Schedule ScheduleConfig `envPrefix:"SCHEDULE_" json:"schedule"`
 }
 
@@ -142,12 +136,18 @@ func New(opts Options) *Config {
 }
 
 // envVarOptions returns the platform config options shared by every loader in
-// this package: the application's env var prefix and a debug hook that logs each
-// value the parser applies. Because the hook uses the standard-library slog
+// this package: the application's env var prefix, strict mode, which refuses a
+// setting nothing reads, and a debug hook that logs each value the parser applies. Because the hook uses the standard-library slog
 // default logger, these lines appear only when that logger is at debug level.
 func envVarOptions() []primitivesconfig.Option {
 	return []primitivesconfig.Option{
 		primitivesconfig.WithPrefix(EnvVarPrefix),
+		// The root command seeds its flags from these, so they are not settings.
+		primitivesconfig.WithStrict(
+			EnvVarPrefix+"CONFIG_FILEPATH",
+			EnvVarPrefix+"LOG_LEVEL",
+			EnvVarPrefix+"SERVICE_NAME",
+		),
 		primitivesconfig.WithOnSet(func(tag string, value any, isDefault bool) {
 			slog.Debug("config value set from environment",
 				slog.String("tag", tag),

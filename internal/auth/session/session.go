@@ -25,10 +25,10 @@ package session
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/sessions"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/sessions"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // ClaimSessionID is the token claim naming the session row.

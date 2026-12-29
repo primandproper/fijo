@@ -10,11 +10,12 @@ import (
 	"github.com/primandproper/fijo/internal/domain/messaging/generated"
 	"github.com/primandproper/fijo/internal/domain/roster"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 const storeName = "messaging_store"
@@ -291,7 +292,7 @@ func (s *SQLStore) LockForDelivery(ctx context.Context, tx database.Tx, id strin
 
 	return &Delivery{
 		CreatedAt:          row.CreatedAt,
-		SentAt:             database.TimePointerFromNullTime(row.SentAt),
+		SentAt:             nullable.TimePointerFromNullTime(row.SentAt),
 		ID:                 row.ID,
 		StudioID:           row.StudioID,
 		OccurrenceID:       row.OccurrenceID,
@@ -414,7 +415,7 @@ func (s *SQLStore) ListReminders(ctx context.Context, q database.SQLQueryExecuto
 	for _, row := range rows {
 		out = append(out, &Reminder{
 			CreatedAt:      row.CreatedAt,
-			SentAt:         database.TimePointerFromNullTime(row.SentAt),
+			SentAt:         nullable.TimePointerFromNullTime(row.SentAt),
 			LessonStartsAt: row.OccurrenceStartsAt,
 			ID:             row.ID,
 			StudioID:       row.StudioID,
@@ -440,7 +441,7 @@ func (s *SQLStore) ListReminders(ctx context.Context, q database.SQLQueryExecuto
 
 func settingsFromRow(row *generated.MessagingStudios) *Settings {
 	return &Settings{
-		RemindersOnSince: database.TimePointerFromNullTime(row.RemindersOnSince),
+		RemindersOnSince: nullable.TimePointerFromNullTime(row.RemindersOnSince),
 		StudioID:         row.StudioID,
 		ReplyTo:          row.ReplyTo,
 		RemindersOn:      row.RemindersOn,

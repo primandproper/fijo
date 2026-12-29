@@ -5,8 +5,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project Overview
 
 `github.com/primandproper/fijo` — scheduling for one- and two-person recurring-appointment
-businesses, built on `github.com/primandproper/platform-go/v15` (the domain tier: identity,
-sign-in, audit, sessions, rbac, ...) over `github.com/primandproper/primitives-go/v2` (the
+businesses, built on `github.com/primandproper/platform-go/v16` (the domain tier: identity,
+sign-in, audit, sessions, rbac, ...) over `github.com/primandproper/primitives-go/v3` (the
 infrastructure tier). Go 1.27. Read `docs/DESIGN.md` first: it lists only what is left to build,
 in order, with the decisions already made about each item; what is built is described by the code
 and its package comments. The scaffold, the grid, most of the roster, the Acuity import and email
