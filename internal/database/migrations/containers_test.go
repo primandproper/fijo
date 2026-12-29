@@ -6,7 +6,7 @@ import (
 
 	"github.com/primandproper/fijo/internal/authz/roles"
 
-	"github.com/primandproper/platform-go/v15/rbac"
+	"github.com/primandproper/platform-go/v16/rbac"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	"github.com/primandproper/primitives-go/v3/testutils/containers/pgtest"
 

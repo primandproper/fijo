@@ -22,9 +22,9 @@ import (
 	"github.com/primandproper/fijo/internal/auth/principal"
 	"github.com/primandproper/fijo/internal/auth/session"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/sessions"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/sessions"
 	"github.com/primandproper/primitives-go/v3/authentication/tokens"
 	"github.com/primandproper/primitives-go/v3/authorization"
 	"github.com/primandproper/primitives-go/v3/database"

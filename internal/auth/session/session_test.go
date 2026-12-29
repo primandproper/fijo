@@ -4,10 +4,10 @@ import (
 	"context"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/sessions"
-	sessionsmock "github.com/primandproper/platform-go/v15/sessions/mock"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/sessions"
+	sessionsmock "github.com/primandproper/platform-go/v16/sessions/mock"
 	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"

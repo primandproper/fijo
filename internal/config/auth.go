@@ -5,7 +5,7 @@ import (
 	"net/url"
 	"time"
 
-	sessionscfg "github.com/primandproper/platform-go/v15/sessions/config"
+	sessionscfg "github.com/primandproper/platform-go/v16/sessions/config"
 	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 

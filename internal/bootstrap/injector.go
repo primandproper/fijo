@@ -1,8 +1,8 @@
 package bootstrap
 
 import (
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/identity"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/identity"
 	"github.com/primandproper/primitives-go/v3/database"
 
 	"github.com/samber/do/v2"

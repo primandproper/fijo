@@ -7,8 +7,8 @@ import (
 
 	"github.com/primandproper/fijo/internal/config"
 
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	"github.com/primandproper/platform-go/v15/identity"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	"github.com/primandproper/platform-go/v16/identity"
 	"github.com/primandproper/primitives-go/v3/email"
 	emailmock "github.com/primandproper/primitives-go/v3/email/mock"
 

@@ -18,9 +18,9 @@ import (
 	"github.com/primandproper/fijo/internal/studios"
 	"github.com/primandproper/fijo/internal/workers/sweep"
 
-	"github.com/primandproper/platform-go/v15/metering"
-	"github.com/primandproper/platform-go/v15/service"
-	"github.com/primandproper/platform-go/v15/timers"
+	"github.com/primandproper/platform-go/v16/metering"
+	"github.com/primandproper/platform-go/v16/service"
+	"github.com/primandproper/platform-go/v16/timers"
 	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/email"

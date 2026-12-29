@@ -7,7 +7,7 @@ require (
 	github.com/go-webauthn/webauthn v0.17.4
 	github.com/jackc/pgx/v5 v5.12.0
 	github.com/lib/pq v1.10.9
-	github.com/primandproper/platform-go/v15 v15.3.2
+	github.com/primandproper/platform-go/v16 v16.0.0
 	github.com/primandproper/primitives-go/v3 v3.0.0
 	github.com/samber/do/v2 v2.1.0
 	github.com/shoenig/test v1.13.2
@@ -344,7 +344,3 @@ tool (
 	google.golang.org/grpc/cmd/protoc-gen-go-grpc
 	google.golang.org/protobuf/cmd/protoc-gen-go
 )
-
-replace github.com/primandproper/primitives-go/v3 => /Users/jeffrey/src/v3-test-fit/primitives-go-v3
-
-replace github.com/primandproper/platform-go/v15 => /Users/jeffrey/src/v3-test-fit/platform-go

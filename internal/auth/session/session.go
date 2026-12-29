@@ -25,9 +25,9 @@ package session
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/sessions"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/sessions"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 

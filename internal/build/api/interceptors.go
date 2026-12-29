@@ -14,9 +14,9 @@ import (
 	rostergrpc "github.com/primandproper/fijo/internal/services/roster/grpc"
 	schedulegrpc "github.com/primandproper/fijo/internal/services/schedule/grpc"
 
-	auditgrpc "github.com/primandproper/platform-go/v15/audit/grpc"
-	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
-	identitygrpc "github.com/primandproper/platform-go/v15/identity/grpc"
+	auditgrpc "github.com/primandproper/platform-go/v16/audit/grpc"
+	signingrpc "github.com/primandproper/platform-go/v16/authentication/signin/grpc"
+	identitygrpc "github.com/primandproper/platform-go/v16/identity/grpc"
 	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"
 	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
 	"github.com/primandproper/primitives-go/v3/observability"

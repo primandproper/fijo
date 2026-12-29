@@ -21,9 +21,9 @@ import (
 	"github.com/primandproper/fijo/internal/workers/reminders"
 	"github.com/primandproper/fijo/internal/workers/sweep"
 
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	"github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens"
-	"github.com/primandproper/platform-go/v15/service"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	"github.com/primandproper/platform-go/v16/authentication/signin/refreshtokens"
+	"github.com/primandproper/platform-go/v16/service"
 	"github.com/primandproper/primitives-go/v3/authentication/tokens"
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"

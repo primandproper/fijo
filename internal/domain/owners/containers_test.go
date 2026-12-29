@@ -6,7 +6,7 @@ import (
 
 	"github.com/primandproper/fijo/internal/testutils/pgclient"
 
-	"github.com/primandproper/platform-go/v15/identity"
+	"github.com/primandproper/platform-go/v16/identity"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/identifiers"
 	"github.com/primandproper/primitives-go/v3/tenancy"

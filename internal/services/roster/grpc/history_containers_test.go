@@ -14,8 +14,8 @@ import (
 	"github.com/primandproper/fijo/internal/testutils/pgclient"
 	"github.com/primandproper/fijo/internal/testutils/seed"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/platform-go/v15/identity"
+	"github.com/primandproper/platform-go/v16/audit"
+	"github.com/primandproper/platform-go/v16/identity"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	"github.com/primandproper/primitives-go/v3/testutils/containers/pgtest"
 
